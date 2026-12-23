@@ -370,8 +370,13 @@ export default function TvSongDetailPage({
     } catch { /* partage annulé ou presse-papiers indisponible */ }
   }, [web, openExternal, pageUrl, vm.title]);
 
+  // Vidéo indisponible : la fiche reste telle quelle, avec le message sur l'affiche.
+  const clipOpen = playing && !apiError && !blocked;
+
   return (
-    <div className={`bs-screen bs-song ${playing ? 'is-clip-playing' : ''}`}>
+    <div className={`bs-screen bs-song ${clipOpen ? 'is-clip-playing' : ''}`}>
+      {/* Clip au centre : un clic à côté le ferme (Fechar, Esc et Voltar aussi). */}
+      {clipOpen && <div className="bs-song-clip-scrim" onClick={stopTeaser} aria-hidden="true" />}
       {/* Fond : la miniature de l'affiche en 32×18, étirée (aucun filter: blur()). */}
       <BsBackdrop src={getBackdropUrl(song)} className="bs-song-backdrop" />
       <span className="bs-song-veil" aria-hidden="true" />

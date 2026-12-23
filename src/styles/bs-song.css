@@ -17,11 +17,17 @@
 
 .bs-song-top { display: flex; align-items: flex-start; gap: 64px; }
 .bs-song-main { flex: 1 1 auto; min-width: 0; }
-.bs-song-side { flex: 0 0 380px; width: 380px; transition: flex-basis 220ms ease-out, width 220ms ease-out; }
-/* Prévia du clip en cours (audit D14) : le cadre passe en vrai 9:16, plus grand — la vidéo
-   (Short 9:16) le remplit exactement : ni bandes noires, ni recadrage, ni zoom. */
-.bs-song.is-clip-playing .bs-song-side { flex-basis: 420px; width: 420px; }
-.bs-song.is-clip-playing .bs-song-visual.tvd-visual { width: 420px; height: 746px; }
+.bs-song-side { flex: 0 0 380px; width: 380px; }
+/* Clip en cours : le cadre passe au centre, sur presque toute la hauteur, en vrai 9:16 —
+   la vidéo (Short) le remplit exactement : ni bandes noires, ni recadrage, ni zoom.
+   `fixed` se rapporte à la scène 1920×1080 (TvStage porte un `transform`) : le cadre sort
+   du défilement sans être déplacé dans le DOM, ce qui rechargerait l'iframe.
+   La colonne garde la hauteur de l'affiche : rien ne bouge derrière le voile. */
+.bs-song.is-clip-playing .bs-song-side { padding-top: 520px; }
+.bs-song.is-clip-playing .bs-song-visual.tvd-visual {
+  position: fixed; z-index: 20; left: 50%; top: 36px; width: 567px; height: 1008px; margin-left: -283.5px;
+}
+.bs-song-clip-scrim { position: absolute; inset: 0; z-index: 10; background: rgba(8, 7, 5, 0.86); cursor: pointer; }
 
 .bs-song-date {
   margin: 0 0 12px; height: 24px; color: var(--bs-text-2);
