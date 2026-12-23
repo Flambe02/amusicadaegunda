@@ -31,13 +31,14 @@ const staticPages = [
   { path: '/musica', priority: 0.9, changefreq: 'weekly' },
   { path: '/roda', priority: 0.8, changefreq: 'weekly' },
   { path: '/karaoke', priority: 0.8, changefreq: 'weekly' },
-  { path: '/calendar', priority: 0.8, changefreq: 'weekly' },
   // ✅ /blog retiré : contenu dupliqué de /musica/[slug], désormais noindex,follow
   { path: '/sobre', priority: 0.7, changefreq: 'monthly' },
   { path: '/guia', priority: 0.8, changefreq: 'monthly' },
   { path: '/tv', priority: 0.7, changefreq: 'monthly' },
-  { path: '/adventcalendar', priority: 0.8, changefreq: 'weekly' },
   { path: '/apprendre', priority: 0.7, changefreq: 'monthly' },
+  // Leçons (LEARN_SLUGS de src/lib/learnContent.js) : listées si leur chanson existe.
+  { path: '/apprendre/camarada-quer-cpf', priority: 0.6, changefreq: 'monthly' },
+  { path: '/apprendre/eu-sou-um-ovo', priority: 0.6, changefreq: 'monthly' },
   // Category pages — only include categories with ≥2 songs (thin pages excluded)
   // tecnologia and saude excluded until they have songs again
   { path: '/categoria/politica', priority: 0.75, changefreq: 'weekly' },
@@ -54,7 +55,7 @@ const staticPages = [
 ];
 
 // Pages qui affichent des chansons : leur lastmod est la sortie de la plus récente.
-const LIST_PAGES = new Set(['/', '/musica', '/roda', '/karaoke', '/calendar']);
+const LIST_PAGES = new Set(['/', '/musica', '/roda', '/karaoke']);
 const day = (value) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null);
 const latest = (dates) => dates.filter(Boolean).sort().pop() || null;
 
@@ -86,7 +87,11 @@ function buildPageUrls(songs, today) {
   const newest = latest(dated.map((song) => song.date));
   const categoryOf = (page) => (page.path.startsWith('/categoria/') ? page.path.split('/')[2] : null);
   // Une catégorie sans chanson n'a pas de page (seulement une redirection) : hors sitemap.
-  const listed = staticPages.filter((page) => !categoryOf(page) || dated.some((song) => song.category === categoryOf(page)));
+  const lessonOf = (page) => (page.path.startsWith('/apprendre/') ? page.path.split('/')[2] : null);
+  const listed = staticPages.filter((page) => {
+    if (lessonOf(page)) return songs.some((song) => song.slug === lessonOf(page));
+    return !categoryOf(page) || dated.some((song) => song.category === categoryOf(page));
+  });
   const urls = listed.map((page) => {
     const category = categoryOf(page);
     let lastmod = null;

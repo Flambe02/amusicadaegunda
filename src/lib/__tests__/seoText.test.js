@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS, DESCRIPTION_MAX, TITLE_MAX, categorySeoTitle, songSeoDescription, songSeoTitle, splitSentences, withSiteName,
 } from '../seoText';
+import { withTrailingSlash } from '@/hooks/useSEO';
 import { pageSeo } from '../pageSeo';
 
 const require = createRequire(import.meta.url);
@@ -135,6 +136,13 @@ describe('pages fixes — une seule source (scripts/seo.pages.json)', () => {
     expect(pageSeo('/roda')).toMatchObject({ url: '/roda/', robots: 'index, follow, max-video-preview:0' });
     expect(pageSeo('/')).toMatchObject({ url: '/' });
     expect(pageSeo('/blog').robots).toBe('noindex, follow');
+  });
+
+  it('useSEO: the canonical always has the trailing slash of the static page', () => {
+    expect(withTrailingSlash('/categoria/politica')).toBe('/categoria/politica/');
+    expect(withTrailingSlash('/guia/')).toBe('/guia/');
+    expect(withTrailingSlash('/')).toBe('/');
+    expect(withTrailingSlash('/api/content-for-ai.json')).toBe('/api/content-for-ai.json');
   });
 
   it('index.html carries the home title and description in title, og: and twitter:', () => {

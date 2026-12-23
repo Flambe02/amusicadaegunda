@@ -106,6 +106,9 @@ function redirectStubHtml(targetUrl, label) {
 const LEGACY_REDIRECTS = [
   // Slug malformé (tiret final) — la bonne page est ta-na-hora-do-acordo-chegar
   { from: 'musica/ta-na-hora-do-acordo-chegar-', to: '/musica/ta-na-hora-do-acordo-chegar/' },
+  // Pages retirées de l'app (même destination que src/pages/index.jsx)
+  { from: 'calendar', to: '/musica/' },
+  { from: 'adventcalendar', to: '/musica/' },
 ];
 
 // 🔧 Extraire les scripts React depuis dist/index.html
@@ -138,9 +141,12 @@ function extractScriptsFromIndex() {
 
 (async () => {
   // La règle des titres et descriptions, partagée avec les pages React (module ESM).
-  const { displaySubtitle, songSeoTitle, songSeoDescription, categorySeoTitle, archiveSeoTitle, archiveSeoDescription, CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'seoText.js')).href);
+  const { displaySubtitle, songSeoTitle, songSeoDescription, categorySeoTitle, archiveSeoTitle, archiveSeoDescription, lessonSeoTitle, lessonSeoDescription, CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'seoText.js')).href);
   // Sous-titres coupés automatiquement : le même nettoyage que dans l'app.
-  for (const s of songs) s.subtitle = displaySubtitle(s) || null;
+  for (const s of songs) {
+    s.subtitle = displaySubtitle(s) || null;
+    s.name = String(s.name || '').replace(/\s+/g, ' ').trim();
+  }
   await fs.ensureDir(OUT);
   
   const scripts = extractScriptsFromIndex();
@@ -222,11 +228,6 @@ ${songListHtml}
       description: 'Guia completo sobre a história da paródia musical no Brasil — do carnaval ao YouTube. Como o formato funciona, por que fascina brasileiros há décadas e onde encontrar as melhores paródias musicais brasileiras.'
     },
     {
-      path: '/calendar',
-      title: 'Calendário Musical - A Música da Segunda',
-      description: 'Calendário completo com as músicas publicadas por mês.'
-    },
-    {
       path: '/blog',
       title: 'Blog - A Música da Segunda',
       description: 'Artigos e notícias sobre música, cultura e atualidades.'
@@ -240,11 +241,6 @@ ${songListHtml}
       path: '/karaoke',
       title: 'Karaokê — Cante as Paródias com Letra Sincronizada | A Música da Segunda',
       description: 'Modo karaokê oficial de A Música da Segunda: cante as paródias musicais da semana com letra sincronizada na tela. No celular, no computador ou na TV.'
-    },
-    {
-      path: '/adventcalendar',
-      title: 'Calendário do Advento - A Música da Segunda',
-      description: 'Uma surpresa musical por dia no calendário do advento.'
     },
     {
       path: '/privacy',
@@ -402,7 +398,7 @@ ${guiaExamples.items.map((item) => `    <li style="margin-bottom: 0.5rem;"><a hr
       .join('');
     return `
     <li style="list-style:none; margin-bottom:0.75rem;">
-      <a href="${siteUrl}/musica/${fiche.slug}/" style="display:block; border:1px solid #e5e5e5; border-radius:1rem; padding:1.1rem 1.3rem; text-decoration:none; color:#111;">
+      <a href="${siteUrl}/apprendre/${fiche.slug}/" style="display:block; border:1px solid #e5e5e5; border-radius:1rem; padding:1.1rem 1.3rem; text-decoration:none; color:#111;">
         <strong>${fiche.title}</strong>
         <div style="margin-top:0.4rem;">${pills}</div>
       </a>
@@ -433,6 +429,28 @@ ${guiaExamples.items.map((item) => `    <li style="margin-bottom: 0.5rem;"><a hr
     <p style="color:#666; margin-bottom:1rem; font-family: sans-serif; font-size:0.92rem;">Avisamos por email quando novas músicas entrarem no Modo Aprender.</p>
     ${apprenderFormHtml}
   </div>
+</div>`;
+
+  // /karaoke : comment ça marche et la liste des músicas à chanter (karaoke publié).
+  const karaokeSongs = songs.filter((s) => s.karaoke);
+  const h2 = 'font-size: 1.4rem; font-weight: bold; margin: 2rem 0 0.75rem; color: #111;';
+  const karaokeBody = `
+<div style="max-width: 800px; margin: 0 auto; padding: 1.5rem 1rem 3rem; font-family: sans-serif; line-height: 1.7; color: #222;">
+  <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem; color: #111;">Karaokê das paródias, com letra sincronizada</h1>
+  <p style="font-size: 1.05rem; color: #555;">${escapeHtml(seoPages['/karaoke'].description)}</p>
+  <h2 style="${h2}">Como cantar</h2>
+  <ol style="list-style: decimal; padding-left: 1.5rem;">
+    <li>Escolha uma música da lista.</li>
+    <li>Toque no microfone: o vídeo começa e a letra acompanha a voz.</li>
+    <li>Se precisar, ajuste a velocidade, o volume e o tempo da letra.</li>
+  </ol>
+  <p>É grátis, sem cadastro, e funciona sem microfone.</p>
+  <h2 style="${h2}">Karaokê na TV e com amigos</h2>
+  <p>No computador e na <a href="${siteUrl}/tv/" style="color: #2563eb;">TV</a>, dá para cantar sozinho, em dueto ou em duelo. No Modo Festa, cada pessoa entra pelo celular e coloca músicas na fila.</p>${karaokeSongs.length ? `
+  <h2 style="${h2}">Músicas para cantar</h2>
+  <ul style="list-style: disc; padding-left: 1.5rem;">
+${karaokeSongs.map((s) => `    <li><a href="${siteUrl}/musica/${s.slug}/" style="color: #2563eb;">${escapeHtml(s.name)}</a></li>`).join('\n')}
+  </ul>` : ''}
 </div>`;
 
   const guiaArticleJsonLd = {
@@ -469,6 +487,7 @@ ${guiaExamples.items.map((item) => `    <li style="margin-bottom: 0.5rem;"><a hr
     const pageBody = page.path === '/sobre' ? sobreBody
       : page.path === '/guia' ? guiaBody
       : page.path === '/apprendre' ? apprenderBody
+      : page.path === '/karaoke' ? karaokeBody
       : `
 <div style="max-width: 1200px; margin: 0 auto; padding: 1rem 1rem 2rem;">
   <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem; color: #111;">${page.title}</h1>
@@ -506,6 +525,45 @@ ${guiaExamples.items.map((item) => `    <li style="margin-bottom: 0.5rem;"><a hr
     await fs.writeFile(pageFile, pageVersionComment + pageHtml, { encoding: 'utf8' });
   }
   console.log(`✅ Stubs statiques créés pour pages éditoriales (${staticPages.length})`);
+
+  // Leçons /apprendre/<slug>/ : sans page statique, GitHub Pages répondait 404.
+  const lessonFiches = LEARN_FICHES.filter((fiche) => songs.some((s) => s.slug === fiche.slug));
+  for (const fiche of lessonFiches) {
+    const song = songs.find((s) => s.slug === fiche.slug);
+    const grammar = fiche.study_sheet?.grammar_note;
+    const lessonBody = `
+<div style="max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; font-family: sans-serif; line-height: 1.7; color: #222;">
+  <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem; color: #111;">${escapeHtml(lessonSeoTitle(song.name))}</h1>
+  <p style="font-size: 1.05rem; color: #555;">${escapeHtml(lessonSeoDescription(song.name))}</p>
+  <div lang="fr">
+    <h2 style="${h2}">Le contexte</h2>
+    <p>${escapeHtml(fiche.cultural_context_fr || '')}</p>
+    <h2 style="${h2}">Vocabulaire</h2>
+    <dl>
+${(fiche.expressions || []).map((e) => `      <dt lang="pt-BR" style="font-weight: bold;">${escapeHtml(e.term)}</dt><dd style="margin: 0 0 0.75rem;">${escapeHtml(e.meaning_fr)}</dd>`).join('\n')}
+    </dl>${grammar ? `
+    <h2 style="${h2}">Grammaire : <span lang="pt-BR">${escapeHtml(grammar.title_pt)}</span></h2>
+    <p>${escapeHtml(grammar.explanation_fr)}</p>
+    <ul style="list-style: disc; padding-left: 1.5rem;">${(grammar.examples || []).map((x) => `<li lang="pt-BR">${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+  </div>
+  <p style="margin-top: 2rem;"><a href="${siteUrl}/musica/${fiche.slug}/" style="color: #2563eb;">Letra completa de ${escapeHtml(song.name)}</a> · <a href="${siteUrl}/apprendre/" style="color: #2563eb;">Todas as aulas</a></p>
+</div>`;
+    const lessonHtml = baseHtml({
+      lang: cfg.defaultLocale,
+      title: lessonSeoTitle(song.name),
+      desc: lessonSeoDescription(song.name),
+      url: `${siteUrl}/apprendre/${fiche.slug}/`,
+      robots: 'index, follow, max-video-preview:0',
+      image: `${siteUrl}${OG_IMAGE}`,
+      imageWidth: OG_IMAGE_W,
+      imageHeight: OG_IMAGE_H,
+      body: lessonBody,
+      jsonld: [org, website],
+      scripts
+    });
+    await fs.outputFile(path.join(OUT, 'apprendre', fiche.slug, 'index.html'), lessonHtml, 'utf8');
+  }
+  console.log(`✅ Stubs /apprendre/[slug] créés (${lessonFiches.length})`);
 
   // ✅ Admin: Stub minimal pour /admin (noindex, juste charger la SPA)
   const adminDir = path.join(OUT, 'admin');
@@ -1021,9 +1079,6 @@ ${yearSongListHtml}
       `<a href="${siteUrl}/categoria/${cat}/">${CATEGORY_LABELS[cat]}</a>`
     ).join(' · ');
 
-    // Latest year that actually has an /arquivo/ stub (avoids a dead link in January)
-    const latestArchiveYear = archiveYears.length > 0 ? archiveYears[archiveYears.length - 1] : null;
-
     const richStaticBody = `<main id="main" class="app-shell-fallback">
         <h1>A Música da Segunda</h1>
         <p>Nova música toda segunda-feira. Paródias musicais inteligentes sobre as notícias do Brasil, com humor, contexto e sátira musical. Mais de ${songs.length} paródias disponíveis.</p>
@@ -1039,9 +1094,13 @@ ${yearSongListHtml}
         </section>
         <nav aria-label="Navegação principal" style="margin-top:1rem">
           <a href="${siteUrl}/musica/">Ver todas as músicas</a> ·
+          <a href="${siteUrl}/karaoke/">Karaokê</a> ·
+          <a href="${siteUrl}/tv/">Karaokê na TV</a> ·
+          <a href="${siteUrl}/roda/">Roda</a> ·
+          <a href="${siteUrl}/apprendre/">Aprender português</a> ·
           <a href="${siteUrl}/sobre/">Sobre o projeto</a>
-          · <a href="${siteUrl}/guia/">Guia da paródia musical no Brasil</a>${latestArchiveYear ? `
-          · <a href="${siteUrl}/arquivo/${latestArchiveYear}/">Arquivo ${latestArchiveYear}</a>` : ''}
+          · <a href="${siteUrl}/guia/">Guia da paródia musical no Brasil</a>${archiveYears.map((year) => `
+          · <a href="${siteUrl}/arquivo/${year}/">Arquivo ${year}</a>`).join('')}
         </nav>
       </main>`;
 

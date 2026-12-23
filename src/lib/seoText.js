@@ -56,6 +56,14 @@ export function displaySubtitle(song) {
   return complete ? text : `${text}…`;
 }
 
+/** Leçon du Modo Aprender (/apprendre/<slug>/) : même texte dans la page statique et React. */
+export function lessonSeoTitle(title) {
+  return `Aprender português com “${clean(title)}”`;
+}
+export function lessonSeoDescription(title) {
+  return `Aula de português brasileiro com a paródia “${clean(title)}”: letra traduzida para o francês, vocabulário, gramática e karaokê.`;
+}
+
 /** Coupe entre deux mots — dernier recours pour un titre de chanson hors norme. */
 function cutAtWord(text, max) {
   if (text.length <= max) return text;

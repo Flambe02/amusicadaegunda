@@ -8,9 +8,7 @@ export default function Guia() {
   useSEO({
     ...pageSeo('/guia'),
     keywords: 'paródia musical brasil, história paródia musical, sátira musical brasileira, música da segunda',
-    url: '/guia',
     type: 'website',
-    robots: 'index, follow'
   });
 
   const h2Class = 'mb-3 mt-8 text-xl font-bold text-[#FDE047]';

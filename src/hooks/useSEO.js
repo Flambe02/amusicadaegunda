@@ -3,6 +3,14 @@ import { pageSeo } from '../lib/pageSeo';
 import { buildFullTitle, getDocumentTitle, isStandalonePwa, stripAppNameFromTitle } from '../lib/documentTitle';
 
 /**
+ * Les pages statiques vivent dans des dossiers (`/guia/`) : l'adresse sans slash final est
+ * une redirection. Le canonical React doit donc être le même que celui du HTML statique.
+ */
+export function withTrailingSlash(path) {
+  return /[?#]|\/$|\.[a-z0-9]+$/i.test(path) ? path : `${path}/`;
+}
+
+/**
  * Hook SEO simple pour mettre à jour les meta tags dynamiquement
  * Optimisé pour Música da Segunda
  */
@@ -35,7 +43,7 @@ export function useSEO({
   const fullDescription = description || pageSeo('/').description; // la même que l'accueil (scripts/seo.pages.json)
   const fullKeywords = keywords || 'música, segunda-feira, descobertas musicais, nova música, playlist semanal, música brasileira, indie music';
   const fullImage = image || defaultImage;
-  const fullUrl = url ? `${siteUrl}${url}` : siteUrl;
+  const fullUrl = `${siteUrl}${withTrailingSlash(url || '/')}`;
 
   useEffect(() => {
     // Vérifier que le DOM est prêt et que le hook est activé

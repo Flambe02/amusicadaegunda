@@ -135,8 +135,9 @@ function PagesContent() {
                     {/* ✅ SEO: Redirection 301 pour /home → / (évite duplication de contenu) */}
                     <Route path="/home" element={<Navigate to="/" replace />} />
 
-                    {/* Produit: /calendar supprimé, redirection vers la home */}
-                    <Route path="/calendar" element={<Navigate to="/" replace />} />
+                    {/* Pages retirées : vers la liste de toutes les músicas, par date (comme les pages statiques) */}
+                    <Route path="/calendar" element={<Navigate to="/musica" replace />} />
+                    <Route path="/adventcalendar" element={<Navigate to="/musica" replace />} />
 
                     {/* ✅ SEO: Redirection 301 pour /playlist → /musica (single source of truth) */}
                     <Route path="/playlist" element={<Navigate to="/musica" replace />} />

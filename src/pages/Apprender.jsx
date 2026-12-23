@@ -25,9 +25,7 @@ export default function Apprender() {
 
   useSEO({
     ...pageSeo('/apprendre'),
-    url: '/apprendre',
     type: 'website',
-    robots: 'index, follow',
   });
 
   useEffect(() => {

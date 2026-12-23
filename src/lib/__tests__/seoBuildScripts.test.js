@@ -124,6 +124,23 @@ describe('Sitemap — adresses réelles, dates réelles', () => {
     expect(locs([{ datePublished: '2026-09-21', category: 'energia' }]).join(' ')).not.toContain('energia');
   });
 
+  it('lists no retired page, and a lesson only when its song exists', () => {
+    const locs = (songs) => sitemap.buildPageUrls(songs, today).map((url) => url.loc.replace('https://www.amusicadasegunda.com', ''));
+    expect(locs(SONGS).join(' ')).not.toMatch(/calendar|apprendre\/\w/);
+    expect(locs([{ slug: 'eu-sou-um-ovo', datePublished: '2026-03-30' }])).toContain('/apprendre/eu-sou-um-ovo/');
+  });
+
+  it('the listed lessons are the ones the app has', async () => {
+    const { LEARN_SLUGS } = await import('../learnContent');
+    const lessons = sitemap.staticPages.map((page) => page.path).filter((path) => path.startsWith('/apprendre/'));
+    expect(lessons.map((path) => path.split('/')[2]).sort()).toEqual([...LEARN_SLUGS].sort());
+  });
+
+  it('every static page links to karaoke, TV and lessons without JavaScript', () => {
+    const html = templates.baseHtml({ title: 't', desc: 'd', url: 'u', image: 'i', body: '<p>x</p>' });
+    for (const href of ['/karaoke/', '/tv/', '/apprendre/']) expect(html).toContain(`href="https://www.amusicadasegunda.com${href}"`);
+  });
+
   it('list pages take the newest release they show; other pages have no lastmod', () => {
     const pages = Object.fromEntries(sitemap.buildPageUrls(SONGS, today).map((url) => [url.loc.replace('https://www.amusicadasegunda.com', ''), url.lastmod]));
     expect(pages['/']).toBe('2026-08-31');

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
 import { Song } from '@/api/entities';
 import { useSEO } from '../hooks/useSEO';
+import { lessonSeoDescription, lessonSeoTitle } from '@/lib/seoText';
 import { hasLearnContent } from '@/lib/learnContent';
 import { getLearnLevel, setLearnLevel } from '@/lib/learnLevel';
 import KaraokePlayer from '@/components/karaoke/KaraokePlayer';
@@ -35,11 +36,12 @@ export default function ApprenderLesson() {
   };
 
   useSEO({
-    title: song ? `${song.title} — Aprender português | A Música da Segunda` : 'Aprender português | A Música da Segunda',
-    description: 'Escute, entenda e descubra expressões reais do português brasileiro cantando.',
-    url: `/apprendre/${slug}`,
+    title: song ? lessonSeoTitle(song.title) : 'Aprender português | A Música da Segunda',
+    exactTitle: true,
+    description: song ? lessonSeoDescription(song.title) : 'Escute, entenda e descubra expressões reais do português brasileiro cantando.',
+    url: `/apprendre/${slug}/`,
     type: 'website',
-    robots: 'index, follow',
+    robots: hasLearnContent(slug) ? 'index, follow, max-video-preview:0' : 'noindex, follow',
   });
 
   useEffect(() => {

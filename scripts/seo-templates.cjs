@@ -12,6 +12,25 @@ const json = (obj) => JSON.stringify(obj, null, 2);
 const { SITE_URL, ENTITY_ID, entityJsonLd, websiteEntityJsonLd, verificationMetaTags } = require('./seo-entity.cjs');
 const SONG_GENRE = require('./seo.config.json').brand.genre;
 
+/**
+ * Liens vers les pages principales, au bas de chaque page statique. Sans eux, /karaoke/,
+ * /tv/ et /apprendre/ n'étaient liées que par des menus qui ont besoin de JavaScript.
+ */
+const SITE_NAV = [
+  ['/musica/', 'Todas as músicas'],
+  ['/karaoke/', 'Karaokê'],
+  ['/roda/', 'Roda'],
+  ['/tv/', 'Karaokê na TV'],
+  ['/apprendre/', 'Aprender português'],
+  ['/guia/', 'O que é paródia musical'],
+  ['/sobre/', 'Sobre'],
+  ['/privacy/', 'Privacidade'],
+];
+function siteNavHtml() {
+  const links = SITE_NAV.map(([href, label]) => `<a href="https://www.amusicadasegunda.com${href}" style="color: #2563eb;">${label}</a>`).join(' · ');
+  return `\n<nav aria-label="Páginas do site" style="max-width: 1200px; margin: 0 auto; padding: 0 1rem 2rem; font-family: sans-serif; font-size: 0.9rem;">${links}</nav>\n`;
+}
+
 function baseHtml({ lang = 'pt-BR', title, desc, url, image, imageWidth = null, imageHeight = null, ogType = 'website', robots = 'index, follow', body = '', jsonld = [], scripts = { js: '', css: '', pwa: '' }, publishedTime = null, articleSection = null }) {
   const ga4Block = `
 <!-- Google tag (GA4) -->
@@ -72,7 +91,7 @@ ${scripts.js ? scripts.js : ''}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PQTFJ3C3"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<div id="root">${body ? body : ''}</div>
+<div id="root">${body ? `${body}${siteNavHtml()}` : ''}</div>
 <noscript>Este site requer JavaScript para interação total.</noscript>
 ${scripts.pwa ? scripts.pwa : ''}
 </body>
