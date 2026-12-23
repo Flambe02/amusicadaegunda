@@ -211,7 +211,7 @@ export function getPortugueseLevel(song) {
 }
 
 function splitSentences(text) {
-  return plainText(text).split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  return plainText(text).replace(/([.!?])\s+/g, '$1\u0000').split('\u0000').map((s) => s.trim()).filter(Boolean);
 }
 
 function clampWords(text, maxWords) {

@@ -129,12 +129,16 @@ function extractScriptsFromIndex() {
   const cssMatch = indexHtml.match(/<link rel="stylesheet" crossorigin href="([^"]+)">/);
   const cssLink = cssMatch ? `<link rel="stylesheet" crossorigin href="${cssMatch[1]}">` : '';
   
+  // Page périmée après une mise en ligne : avant le CSS et le JS, pour voir leur échec.
+  const recovery = indexHtml.match(/<script id="amds-stale-recovery">[\s\S]*?<\/script>/)?.[0] || '';
+  if (!recovery) console.warn('⚠️ amds-stale-recovery absent de dist/index.html');
+
   // Extraire pwa-install.js
   const pwaScript = '<script src="/pwa-install.js"></script>';
   
   return { 
     js: jsScript,
-    css: cssLink,
+    css: `${recovery}\n${cssLink}`,
     pwa: pwaScript
   };
 }

@@ -138,7 +138,8 @@ export function archiveSeoDescription(year, count) {
 /** Phrases d'un texte. Une abréviation ou un nombre (« Jr. foi », « 75,94% ») ne coupe pas. */
 export function splitSentences(text) {
   return clean(text)
-    .split(/(?<=[.!?]["”»)]?)\s+(?=["“«(]?[A-ZÀ-Ý0-9])/)
+    .replace(/([.!?]["”»)]?)\s+(?=["“«(]?[A-ZÀ-Ý0-9])/g, '$1\u0000') // pas de (?<=…) : iOS < 16.4 ne démarre plus
+    .split('\u0000')
     .map((sentence) => sentence.trim())
     .filter(Boolean);
 }

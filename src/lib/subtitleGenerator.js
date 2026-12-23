@@ -27,7 +27,8 @@ export function generateSubtitleLocal({ title = '', description = '' }) {
 
   // 1ère phrase utile (split sur . ! ? — ignorer phrases trop courtes)
   const sentences = source
-    .split(/(?<=[.!?])\s+/)
+    .replace(/([.!?])\s+/g, '$1\u0000')
+    .split('\u0000')
     .map(s => s.trim())
     .filter(s => s.length >= 15);
 

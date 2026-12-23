@@ -137,6 +137,28 @@
       document.documentElement.classList.add('js');
     </script>
 
+    <!-- Recopié dans toutes les pages statiques (scripts/generate-stubs.cjs). -->
+    <script id="amds-stale-recovery">
+      // Page gardée en mémoire par le navigateur alors que le site a été republié : ses
+      // fichiers /assets/ n'existent plus et l'écran restait noir. On recharge la page
+      // fraîche, une fois ; si ça échoue encore, l'accueil statique redevient visible.
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        var url = target && (target.tagName === 'SCRIPT' ? target.src : target.tagName === 'LINK' && target.rel === 'stylesheet' ? target.href : '');
+        if (!url || url.indexOf(window.location.origin + '/assets/') !== 0 || window.__AMDS_RECOVERING__) return;
+        window.__AMDS_RECOVERING__ = true;
+        var showShell = function () { document.documentElement.classList.remove('js'); };
+        try {
+          var last = Number(window.sessionStorage.getItem('amds-stale-reload') || 0);
+          if (Date.now() - last < 60000) return showShell();
+          window.sessionStorage.setItem('amds-stale-reload', String(Date.now()));
+          window.fetch(window.location.href, { cache: 'reload' })
+            .then(function (response) { if (response.ok) window.location.reload(); else showShell(); })
+            .catch(showShell);
+        } catch (error) { showShell(); }
+      }, true);
+    </script>
+
     <script>
       (function () {
         function sanitizeStandaloneTitle() {
