@@ -5,6 +5,7 @@ import { Song } from '@/api/entities';
 import { useSEO } from '../hooks/useSEO';
 import { Helmet } from 'react-helmet-async';
 import { Tag, Music } from 'lucide-react';
+import { displaySubtitle } from '@/lib/seoText';
 
 const CATEGORY_LABELS = {
   internacional: 'Internacional',
@@ -128,7 +129,7 @@ export default function Categoria() {
                     <div className="min-w-0">
                       <p className="font-bold text-white truncate">{song.title}</p>
                       {song.subtitle && (
-                        <p className="text-xs text-white/45 italic truncate">{song.subtitle}</p>
+                        <p className="text-xs text-white/45 italic truncate">{displaySubtitle(song)}</p>
                       )}
                     </div>
                     {song.release_date && (

@@ -4,6 +4,7 @@
  * Aucune dépendance React ici → 100% testable en isolation.
  * Utilisés par `useKaraokeCatalog` et les composants de `components/karaoke/catalog`.
  */
+import { displaySubtitle } from './seoText';
 import { getYouTubeThumbnailUrl } from '@/lib/utils';
 import { BRAND_SQUARE_MEDIUM } from '@/lib/imageAssets';
 import { getSongDifficultyKey, getSongDifficultyLabel } from '@/lib/karaokeDifficulty';
@@ -94,7 +95,7 @@ export function getSongCover(song) {
 
 /** Résumé court (subtitle sinon description tronquée), ~2 lignes. */
 export function shortSummary(song, max = 130) {
-  const raw = String(song?.subtitle || song?.description || '').replace(/\s+/g, ' ').trim();
+  const raw = String(displaySubtitle(song) || song?.description || '').replace(/\s+/g, ' ').trim();
   if (raw.length <= max) return raw;
   return `${raw.slice(0, max - 1).trimEnd()}…`;
 }

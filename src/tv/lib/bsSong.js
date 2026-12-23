@@ -1,5 +1,6 @@
 // Données d'affichage de la refonte grand écran (maquettes design/bigscreen/) : dates en
 // portugais, contexte court, refrain, affiches verticales. Fonctions pures, sans React.
+import { displaySubtitle } from '@/lib/seoText';
 import { extractYouTubeId } from '@/lib/utils';
 import { resolveLyricsText } from '@/lib/lrc';
 import { BRAND_SQUARE_LARGE } from '@/lib/imageAssets';
@@ -75,7 +76,7 @@ export function getShortContext(song, maxChars = 190) {
   const short = plain(song?.context_short);
   if (short) return short;
   const description = plain(song?.description);
-  if (!description) return plain(song?.subtitle);
+  if (!description) return plain(displaySubtitle(song));
   const sentences = description.match(/[^.!?…]+[.!?…]+(?=\s|$)/g) || [description];
   let text = '';
   for (const sentence of sentences) {

@@ -138,7 +138,9 @@ function extractScriptsFromIndex() {
 
 (async () => {
   // La règle des titres et descriptions, partagée avec les pages React (module ESM).
-  const { songSeoTitle, songSeoDescription, categorySeoTitle, archiveSeoTitle, archiveSeoDescription, CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'seoText.js')).href);
+  const { displaySubtitle, songSeoTitle, songSeoDescription, categorySeoTitle, archiveSeoTitle, archiveSeoDescription, CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'seoText.js')).href);
+  // Sous-titres coupés automatiquement : le même nettoyage que dans l'app.
+  for (const s of songs) s.subtitle = displaySubtitle(s) || null;
   await fs.ensureDir(OUT);
   
   const scripts = extractScriptsFromIndex();

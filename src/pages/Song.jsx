@@ -32,6 +32,7 @@ import { isKaraokePublished, resolveLyricsText } from '@/lib/lrc';
 import { useIsWeekSong } from '@/hooks/useIsWeekSong';
 import FavoriteHeartButton from '@/components/favorites/FavoriteHeartButton';
 import NotaDaSemana from '@/components/reactions/NotaDaSemana';
+import { displaySubtitle } from '@/lib/seoText';
 
 const CATEGORY_LABELS = SONG_CATEGORY_LABELS;
 
@@ -267,7 +268,7 @@ export default function SongPage() {
       icon: Sparkles,
       title: 'A piada da semana',
       subtitle: 'O humor por tras da musica',
-      content: song?.subtitle || descriptionPreview || 'Uma parodia musical sobre a atualidade do Brasil.',
+      content: displaySubtitle(song) || descriptionPreview || 'Uma parodia musical sobre a atualidade do Brasil.',
     },
     {
       key: 'letra',
@@ -418,7 +419,7 @@ export default function SongPage() {
                   title={`${song.title} video`}
                 />
               ) : (
-                <img src={artwork} alt={song.subtitle ? `Capa de "${song.title}" - ${song.subtitle}` : `Capa de "${song.title}"`} className="h-full w-full object-cover" loading="eager" />
+                <img src={artwork} alt={song.subtitle ? `Capa de "${song.title}" - ${displaySubtitle(song)}` : `Capa de "${song.title}"`} className="h-full w-full object-cover" loading="eager" />
               )}
             </div>
             {!mobileVideoActive ? (
@@ -437,7 +438,7 @@ export default function SongPage() {
                 </Link>
               ) : null}
             </div>
-            {song.subtitle ? <p className="mt-2 text-sm font-medium leading-5 text-white/68">{song.subtitle}</p> : null}
+            {song.subtitle ? <p className="mt-2 text-sm font-medium leading-5 text-white/68">{displaySubtitle(song)}</p> : null}
           </div>
 
           <div className="mt-5 rounded-[18px] border border-white/10 bg-white/[0.045] px-4 py-3">
@@ -552,7 +553,7 @@ export default function SongPage() {
               <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-[24px] border border-white/10 bg-white/5">
                 <img
                   src={artwork}
-                  alt={song.subtitle ? `Capa de "${song.title}" — ${song.subtitle}` : `Capa de "${song.title}" — A Música da Segunda`}
+                  alt={song.subtitle ? `Capa de "${song.title}" — ${displaySubtitle(song)}` : `Capa de "${song.title}" — A Música da Segunda`}
                   className="h-full w-full object-cover"
                   loading="eager"
                 />
@@ -593,7 +594,7 @@ export default function SongPage() {
                 </h1>
                 {song.subtitle && (
                   <p className="text-sm font-medium italic text-white/55 leading-snug">
-                    {song.subtitle}
+                    {displaySubtitle(song)}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-white/68">
@@ -727,7 +728,7 @@ export default function SongPage() {
                   >
                     <p className="font-bold text-white text-sm line-clamp-1">{item.title}</p>
                     {item.subtitle && (
-                      <p className="text-[11px] text-white/40 italic line-clamp-1">{item.subtitle}</p>
+                      <p className="text-[11px] text-white/40 italic line-clamp-1">{displaySubtitle(item)}</p>
                     )}
                   </Link>
                 );
@@ -763,7 +764,7 @@ export default function SongPage() {
                 </h1>
                 {song.subtitle && (
                   <p className="text-base font-medium italic text-white/55 leading-snug">
-                    {song.subtitle}
+                    {displaySubtitle(song)}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-base text-white/68">
@@ -964,7 +965,7 @@ export default function SongPage() {
                   >
                     <p className="font-bold text-white text-sm leading-snug line-clamp-2">{item.title}</p>
                     {item.subtitle && (
-                      <p className="text-[11px] text-white/40 italic line-clamp-1">{item.subtitle}</p>
+                      <p className="text-[11px] text-white/40 italic line-clamp-1">{displaySubtitle(item)}</p>
                     )}
                   </Link>
                 );

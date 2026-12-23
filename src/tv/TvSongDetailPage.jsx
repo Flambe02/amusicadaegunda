@@ -333,6 +333,8 @@ export default function TvSongDetailPage({
   const fullContext = useMemo(() => (song?.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), [song]);
   const refrain = useMemo(() => getRefrain(song), [song]);
   const hasLyrics = Boolean(resolveLyricsText(song).trim());
+  // Quelques chansons ont dans cette colonne un lien d'une autre plateforme : jamais montré.
+  const appleMusicUrl = /^https:\/\/music\.apple\.com\//.test(song?.apple_music_url || '') ? song.apple_music_url : null;
   const pageUrl = `${SITE_URL}/musica/${slugOf(song)}/`;
   // Le titre tient dans la colonne de gauche : scène − marges − affiche (380) − écart (64).
   const stageWidth = useTvStageWidth() || TV_STAGE_WIDTH;
@@ -448,10 +450,15 @@ export default function TvSongDetailPage({
               web={web}
               onPlayTeaser={() => startTeaser('DETAIL_CLIPE')}
             />
-            <FocusRow className="bs-song-links" focusKey="DETAIL_LINKS">
+            <FocusRow className={`bs-song-links ${song?.spotify_url && appleMusicUrl && song?.youtube_url ? 'has-three' : ''}`} focusKey="DETAIL_LINKS">
               {song?.spotify_url && (
                 <FocusableButton focusKey="DETAIL_SPOTIFY" className="bs-btn bs-btn-small bs-focus" ariaLabel="Ouvir no Spotify" onPress={() => openExternal('Ouvir no Spotify', song.spotify_url, 'DETAIL_SPOTIFY')}>
                   Spotify
+                </FocusableButton>
+              )}
+              {appleMusicUrl && (
+                <FocusableButton focusKey="DETAIL_APPLE" className="bs-btn bs-btn-small bs-focus" ariaLabel="Ouvir no Apple Music" onPress={() => openExternal('Ouvir no Apple Music', appleMusicUrl, 'DETAIL_APPLE')}>
+                  Apple
                 </FocusableButton>
               )}
               {song?.youtube_url && (

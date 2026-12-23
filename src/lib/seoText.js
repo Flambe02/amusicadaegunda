@@ -31,6 +31,31 @@ export const SEO_THEMES = {
 
 const clean = (text) => String(text || '').replace(/\s+/g, ' ').trim();
 
+const PARODY_SUFFIX = /\s+em paródia musical$/i;
+// Mots qui ne peuvent pas finir une phrase : ce qui reste d'une coupe automatique.
+const DANGLING_WORD = /[\s,;:—–-]+(?:a|o|as|os|um|uma|e|ou|de|do|da|dos|das|em|no|na|nos|nas|com|por|para|que|como|onde|cada|sobre|desde|mas)$/i;
+
+/**
+ * Sous-titre d'une chanson, tel qu'affiché. Beaucoup ont été générés en coupant la
+ * description puis en collant « em paródia musical » : « … desde o em paródia musical ».
+ * Ceux-là perdent le suffixe et les mots orphelins, et finissent par « … » s'ils sont
+ * coupés. Les sous-titres rédigés (« O escândalo VR em paródia ») ne changent pas.
+ * @param {{ subtitle?: string|null, description?: string|null }} song
+ */
+export function displaySubtitle(song) {
+  const subtitle = clean(song?.subtitle);
+  if (!PARODY_SUFFIX.test(subtitle)) return subtitle;
+  const core = subtitle.replace(PARODY_SUFFIX, '');
+  const description = clean(song?.description);
+  const fromDescription = description.startsWith(core);
+  if (!fromDescription && core.length < 62) return subtitle;
+
+  let text = core;
+  while (DANGLING_WORD.test(text)) text = text.replace(DANGLING_WORD, '');
+  const complete = fromDescription && /^(?:[.!?…]|$)/.test(description.slice(core.length));
+  return complete ? text : `${text}…`;
+}
+
 /** Coupe entre deux mots — dernier recours pour un titre de chanson hors norme. */
 function cutAtWord(text, max) {
   if (text.length <= max) return text;
