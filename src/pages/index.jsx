@@ -7,6 +7,7 @@ import { useDeepLinks } from '@/utils/deepLinks';
 import { getInterface, isBigScreenUiEnabled } from '@/lib/interface';
 import { readBigScreenEntry } from '@/lib/bigScreenEntry';
 import { useInterfaceKind } from '@/hooks/useInterface';
+import { SONG_ENTRY_STATE } from '@/lib/songEntry';
 
 // Export PAGES pour backward compatibility avec Layout.jsx
 export { PAGES } from '@/config/routes';
@@ -15,7 +16,7 @@ export { PAGES } from '@/config/routes';
 function LegacyChansonRedirect() {
     const { slug } = useParams();
     const target = slug ? `/musica/${slug}` : '/musica';
-    return <Navigate to={target} replace />;
+    return <Navigate to={target} replace state={slug ? SONG_ENTRY_STATE : undefined} />;
 }
 
 // Intercept Supabase auth hash tokens (password recovery, magic link, etc.)
@@ -36,7 +37,8 @@ function AuthHashHandler() {
 // une URL https://(www.)amusicadasegunda.com/... (voir src/utils/deepLinks.js).
 function DeepLinkHandler() {
     const navigate = useNavigate();
-    useDeepLinks(navigate);
+    // Un lien ouvert dans l'app est une arrivée directe, comme sur le web.
+    useDeepLinks((path) => navigate(path, { state: SONG_ENTRY_STATE }));
     return null;
 }
 

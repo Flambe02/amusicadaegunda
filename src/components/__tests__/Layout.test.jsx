@@ -185,7 +185,7 @@ describe('Layout — shell mobile', () => {
     await waitFor(() => expect(dialog).toHaveAttribute('data-state', 'closed'));
   });
 
-  it.each(['/catalogo', '/musica', '/musica/ta-chovendo-de-novo', '/categoria/politica', '/arquivo/2025'])(
+  it.each(['/catalogo', '/musica', { pathname: '/musica/ta-chovendo-de-novo', key: 'ficha' }, '/categoria/politica', '/arquivo/2025'])(
     'lights the Catálogo tab on %s',
     (path) => {
       renderAt(path);
@@ -197,6 +197,13 @@ describe('Layout — shell mobile', () => {
       expect(active[0].querySelector('span').className).toMatch(/ring-white/);
     }
   );
+
+  it('direct link to a song: the Início feed is on screen, so its tab and its header', () => {
+    renderAt('/musica/ta-chovendo-de-novo');
+    const active = within(mobileNav()).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(active.map((a) => a.textContent)).toEqual(['Início']);
+    expect(document.querySelector('[data-mobile-header]')).toHaveAttribute('data-mobile-header', 'overlay');
+  });
 
   it('Karaokê tab is a microphone: filled white when active, outline otherwise', () => {
     renderAt('/karaoke');

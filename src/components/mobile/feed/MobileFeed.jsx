@@ -64,6 +64,10 @@ function canStartWithSound() {
   }
 }
 
+function findSongIndex(songs, slug) {
+  return songs.findIndex((song) => getPublicSlug(song) === slug || deriveSongSlug(song) === slug);
+}
+
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -105,7 +109,9 @@ export default function MobileFeed({
   onOpenOuvir,
   onFirstScreenSettled,
 }) {
-  const [index, setIndex] = useState(0);
+  // Chanson demandée déjà dans la liste : le feed naît dessus, sans montrer (ni charger)
+  // d'abord celle de la semaine.
+  const [index, setIndex] = useState(() => Math.max(0, startSlug ? findSongIndex(songs, startSlug) : 0));
 
   // Ouverture sur une chanson précise (« Ouvir » depuis Catálogo, /?musica=<slug>) :
   // le feed se place sur elle — le glissement reste possible dans les deux sens —,
@@ -119,7 +125,7 @@ export default function MobileFeed({
   }, [startSlug]);
   useEffect(() => {
     if (!startSlug || startAppliedRef.current || !songs.length) return;
-    const target = songs.findIndex((song) => getPublicSlug(song) === startSlug || deriveSongSlug(song) === startSlug);
+    const target = findSongIndex(songs, startSlug);
     if (target < 0 && songs.length < 2) return; // catalogue pas encore complet
     startAppliedRef.current = true;
     if (target >= 0) setIndex(target);

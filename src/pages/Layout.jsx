@@ -25,6 +25,7 @@ import { useInterfaceKind } from '@/hooks/useInterface';
 import { isBigScreenUiEnabled } from '@/lib/interface';
 import DesktopTopBar from '@/components/desktop/DesktopTopBar';
 import { getMobileActiveTab } from './mobileActiveTab';
+import { isSongEntry } from '@/lib/songEntry';
 
 const TutorialManager = lazy(() => import('@/components/TutorialManager'));
 const StandaloneOnboarding = lazy(() => import('@/components/StandaloneOnboarding'));
@@ -82,7 +83,8 @@ export default function Layout({ children }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchRequested, setSearchRequested] = useState(false);
   const buscarButtonRef = useRef(null);
-  const isHomePage = location.pathname === '/';
+  // Arrivée directe sur une chanson (téléphone) : c'est le feed de l'Início qui s'affiche.
+  const isHomePage = location.pathname === '/' || (isMobileInterface && isSongEntry(location));
   const isImmersiveMobilePage = isHomePage || location.pathname === '/sobre';
 
   const pageName = getCurrentPage(location.pathname);
@@ -227,7 +229,7 @@ export default function Layout({ children }) {
 
           <AppBottomNav
             items={mobileNavItems}
-            activeValue={getMobileActiveTab(location.pathname, location.search)}
+            activeValue={getMobileActiveTab(isHomePage ? '/' : location.pathname, location.search)}
           />
 
           {searchRequested ? (

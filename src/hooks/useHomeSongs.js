@@ -72,6 +72,8 @@ function snapshot(song) {
 export function useHomeSongs({ deferDescriptions = false } = {}) {
   const [currentSong, setCurrentSong] = useState(readBootCurrentSong);
   const [feedSongs, setFeedSongs] = useState([]);
+  // Le catalogue a fini de charger (même vide ou en échec).
+  const [catalogReady, setCatalogReady] = useState(false);
   const [descriptions, setDescriptions] = useState(null);
   const [isLoading, setIsLoading] = useState(() => !readBootCurrentSong());
   const [error, setError] = useState(null);
@@ -112,6 +114,7 @@ export function useHomeSongs({ deferDescriptions = false } = {}) {
       setError(LOAD_ERROR);
     } finally {
       setIsLoading(false);
+      setCatalogReady(true);
     }
   }, []);
 
@@ -149,5 +152,5 @@ export function useHomeSongs({ deferDescriptions = false } = {}) {
 
   const reload = useCallback(() => load(), [load]);
 
-  return { currentSong, allSongs, isLoading, error, reload };
+  return { currentSong, allSongs, catalogReady, isLoading, error, reload };
 }

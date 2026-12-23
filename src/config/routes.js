@@ -13,6 +13,8 @@ import { pageSeo } from '@/lib/pageSeo';
 // ✅ QUICK WIN 1: Lazy loading de TOUTES les routes
 // Home est chargé normalement car c'est la page d'accueil (toujours nécessaire)
 import Home from '../pages/Home';
+// Choix feed / fiche pour /musica/:slug (la fiche, elle, reste chargée à la demande).
+import SongRoute from '../pages/SongRoute';
 
 // Toutes les autres routes sont lazy-loaded
 // /roda et /search : pages desktop inchangées, redirigées vers /catalogo sous 768 px
@@ -24,7 +26,6 @@ const ContentForAI = lazy(() => import('../pages/ContentForAI'));
 const Blog = lazy(() => import('../pages/Blog'));
 const Login = lazy(() => import('../pages/Login'));
 const Playlist = lazy(() => import('../pages/Playlist'));
-const Song = lazy(() => import('../pages/Song'));
 const Youtube = lazy(() => import('../pages/Youtube'));
 const YoutubeTest = lazy(() => import('../pages/YoutubeTest'));
 const YoutubeSimple = lazy(() => import('../pages/YoutubeSimple'));
@@ -100,7 +101,7 @@ export const ROUTES = [
   },
   {
     path: '/musica/:slug',
-    component: Song,
+    component: SongRoute,
     name: 'Song',
     seo: null // SEO dynamique basé sur la chanson
   },

@@ -76,6 +76,9 @@ export default function FeedStorySheet({ song, open, onOpenChange, returnFocusRe
             <div className="px-5 pt-3">
               <Link
                 to={`/musica/${slug}/`}
+                // Arrivé par le lien direct, on est déjà à cette adresse : sans ceci, le
+                // lien remplacerait l'entrée et Retour quitterait le site.
+                replace={false}
                 onClick={() => onOpenChange(false)}
                 className="flex min-h-[48px] items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white active:bg-white/10"
               >
