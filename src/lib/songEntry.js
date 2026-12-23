@@ -3,7 +3,7 @@
  *
  * Sur téléphone, `/musica/<slug>/` ouvre alors le feed de l'accueil, en plein écran, sur
  * cette chanson. L'adresse et le SEO restent ceux de la chanson (aucune redirection).
- * Depuis l'app (« Ver a página da música », catálogo…), la même adresse ouvre la fiche.
+ * Depuis l'app (catálogo, busca…), la même adresse ouvre la fiche.
  *
  * React Router donne la clé `default` à la première adresse chargée, et une clé propre à
  * chaque navigation interne ; elle survit au rechargement et au bouton Retour.

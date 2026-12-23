@@ -97,7 +97,7 @@ function RelatedSong({ song, index, web, onOpen, upFocusKey }) {
  */
 export default function TvSongDetailPage({
   song: listedSong, source = 'catalog', getThumb,
-  songs = [], web = false, onOpenRelated, playClip = false,
+  songs = [], web = false, onOpenRelated, playClip = false, openText = false,
   onStartKaraoke, onOpenLobby,
   onGoHome, onOpenCatalog, onOpenFesta, onOpenSettings,
   backInterceptorRef,
@@ -138,7 +138,7 @@ export default function TvSongDetailPage({
   const durationLabel = formatDuration(vm.videoTeaserDuration);
 
   // ── Overlays + toast + lecture teaser ──────────────────────────────────────
-  const [overlay, setOverlay] = useState(null); // 'lyrics' | 'context' | 'qr'
+  const [overlay, setOverlay] = useState(openText ? 'lyrics' : null); // 'lyrics' | 'context' | 'qr'
   const [playing, setPlaying] = useState(false);
   const [toast, setToast] = useState({ message: '', nonce: 0 });
   // Favoris de l'appareil (même liste que le mobile et /karaoke, audit étape 6).
@@ -151,7 +151,7 @@ export default function TvSongDetailPage({
   };
   // « Nota da semana » : seulement sur la chanson de la semaine (la plus récente).
   const isWeekSong = Boolean(song?.id != null && songs?.[0]?.id === song.id);
-  const restoreFocusRef = useRef('DETAIL_CANTAR');
+  const restoreFocusRef = useRef(openText ? 'DETAIL_LYRICS' : 'DETAIL_CANTAR');
 
   const onCantar = useCallback(() => {
     trackTv('tv_song_started', { song_id: vm.id, source });
@@ -332,6 +332,8 @@ export default function TvSongDetailPage({
   // ── Maquette : contexte en deux lignes, refrain, liens externes ────────────────
   const shortContext = useMemo(() => getShortContext(song), [song]);
   const fullContext = useMemo(() => (song?.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), [song]);
+  // Dans le panneau : les paragraphes du texte sont gardés.
+  const contextParagraphs = useMemo(() => (song?.description || '').replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/[^\S\n]+/g, ' ').replace(/\s*\n\s*/g, '\n\n').trim(), [song]);
   const refrain = useMemo(() => getRefrain(song), [song]);
   const hasLyrics = Boolean(resolveLyricsText(song).trim());
   // Quelques chansons ont dans cette colonne un lien d'une autre plateforme : jamais montré.
@@ -420,7 +422,7 @@ export default function TvSongDetailPage({
               )}
               {hasLyrics && (
                 <FocusableButton focusKey="DETAIL_LYRICS" className="bs-btn bs-focus" onPress={openLyrics}>
-                  <AlignLeft size={22} aria-hidden="true" /> Letra completa
+                  <AlignLeft size={22} aria-hidden="true" /> {hasContext ? 'Letra e contexto' : 'Letra completa'}
                 </FocusableButton>
               )}
             </FocusRow>
@@ -518,7 +520,14 @@ export default function TvSongDetailPage({
         <TvContextOverlay title={vm.title} text={fullContext} onClose={closeOverlay} footer={web ? <NewsSourceLink song={song} className="mt-5 !text-[24px]" /> : null} />
       )}
       {overlay === 'lyrics' && (
-        <TvFullLyricsOverlay title={vm.title} lyrics={resolveLyricsText(song)} onClose={closeOverlay} />
+        <TvFullLyricsOverlay
+          title={vm.title}
+          lyrics={resolveLyricsText(song)}
+          loading={song?.lyrics === undefined}
+          context={hasContext ? contextParagraphs : ''}
+          contextFooter={web ? <NewsSourceLink song={song} className="mt-5 !text-[24px]" /> : null}
+          onClose={closeOverlay}
+        />
       )}
       {overlay === 'qr' && qr && (
         <Suspense fallback={null}>

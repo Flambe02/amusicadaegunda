@@ -1,10 +1,9 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { Drawer as DrawerPrimitive } from 'vaul';
 import NewsSourceLink from '@/components/NewsSourceLink';
 import { X } from 'lucide-react';
 import { themeLabel } from '@/lib/karaokeCatalog';
-import { getPublicSlug, monthYearLabel } from './feedMedia';
+import { monthYearLabel } from './feedMedia';
 import { WHATSAPP_CHANNEL_URL } from '@/lib/whatsappChannel';
 
 /**
@@ -23,7 +22,6 @@ import { WHATSAPP_CHANNEL_URL } from '@/lib/whatsappChannel';
  */
 export default function FeedStorySheet({ song, open, onOpenChange, returnFocusRef }) {
   const closeRef = useRef(null);
-  const slug = getPublicSlug(song);
   const period = monthYearLabel(song); // toujours mois et année, même la semaine en cours
   const theme = themeLabel(song?.category);
   const description = String(song?.description || '').trim();
@@ -75,21 +73,6 @@ export default function FeedStorySheet({ song, open, onOpenChange, returnFocusRe
 
           {/* Hors de la zone qui défile : toujours visible, même sous un long texte. */}
           <NewsSourceLink song={song} className="mx-5 mt-2 self-start" />
-
-          {slug ? (
-            <div className="px-5 pt-3">
-              <Link
-                to={`/musica/${slug}/`}
-                // Arrivé par le lien direct, on est déjà à cette adresse : sans ceci, le
-                // lien remplacerait l'entrée et Retour quitterait le site.
-                replace={false}
-                onClick={() => onOpenChange(false)}
-                className="flex min-h-[48px] items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white active:bg-white/10"
-              >
-                Ver a página da música
-              </Link>
-            </div>
-          ) : null}
 
           {/* Canal WhatsApp : un simple lien, tout en bas, après un geste volontaire. */}
           {WHATSAPP_CHANNEL_URL ? (

@@ -742,6 +742,7 @@ export default function TvApp({ web = null }) {
           songs={songs}
           web={isWeb}
           playClip={Boolean(top.playClip)}
+          openText={Boolean(top.openText)}
           onGoHome={goHome}
           onOpenCatalog={openCatalog}
           onOpenFesta={onChooseFesta}
@@ -907,6 +908,7 @@ export default function TvApp({ web = null }) {
         initialFocusKey={homeFocusKeyRef.current}
         onOpenDetail={(s) => { markFamiliar(s); push({ name: 'detail', song: s, source: 'home' }); }}
         onOpenClip={(s) => { markFamiliar(s); push({ name: 'detail', song: s, source: 'home', playClip: true }); }}
+        onOpenText={(s) => { markFamiliar(s); push({ name: 'detail', song: s, source: 'home', openText: true }); }}
         onCantar={(s) => openLobby(s)}
         onOpenFesta={onChooseFesta}
         onOpenCatalog={openCatalog}

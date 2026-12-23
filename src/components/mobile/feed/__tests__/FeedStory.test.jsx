@@ -86,14 +86,14 @@ describe('Colonne droite — Som et História', () => {
     expect(screen.queryByRole('button', { name: /história/i })).toBeNull();
   });
 
-  it('opens a sheet with title, month and year, theme, the description and a link to the song page', async () => {
+  it('opens a sheet with title, month and year, theme, the description, and no link to the song already on screen', async () => {
     renderOverlay();
     fireEvent.click(screen.getByRole('button', { name: /ler a história/i }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Tá Chovendo de Novo')).toBeInTheDocument();
     expect(within(dialog).getByText('agosto 2026 · Outros')).toBeInTheDocument();
     expect(within(dialog).getByText(SONG.description)).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Ver a página da música' })).toHaveAttribute('href', '/musica/ta-chovendo-de-novo/');
+    expect(within(dialog).queryByRole('link', { name: /página da música/i })).toBeNull();
   });
 
   it('ends with one plain link to the WhatsApp channel, opened in a new tab', async () => {

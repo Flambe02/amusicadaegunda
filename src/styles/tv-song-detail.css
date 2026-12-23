@@ -265,6 +265,10 @@
 .tvd-lyrics-body::-webkit-scrollbar { display: none; }
 .tvd-lyrics-line { margin: 0; color: rgba(255, 255, 255, 0.9); font-size: clamp(1.15rem, 26.9px, 1.6rem); line-height: 1.5; }
 .tvd-lyrics-gap { height: 0.6em; }
+.tvd-lyrics-panel.has-context { width: min(1500px, 94%); }
+.tvd-lyrics-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+.tvd-lyrics-heading { margin: 0 0 14px; color: var(--tvh-yellow); font-weight: 800; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; }
+.tvd-lyrics-context { margin: 0; color: rgba(255, 255, 255, 0.9); font-size: clamp(1.15rem, 26.9px, 1.6rem); line-height: 1.55; white-space: pre-line; }
 .tvd-lyrics-close { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.3rem; border-radius: 12px; background: var(--tvh-yellow); color: var(--tvh-ink); border: 0; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 
 /* PAS de media queries dimensionnelles ici : depuis le canvas TvStage (2026-07-13),

@@ -110,7 +110,7 @@ Elles prévalent sur les sections ci-dessus et sur `spec-mobile-redesign.md` en 
 ### H.3 Feed Início — calques
 1. **Ruban éphémère** à la place du chip permanent de la semaine (`WeekRibbon.jsx`) : « Nova · esta semana » si la chanson est sortie cette semaine (lun → dim, heure de São Paulo), sinon « mois année » (ex. « setembro 2026 »). Visible 2,5 s à l'arrivée de la vidéo et après chaque glissement, puis disparaît.
 2. **Colonne de droite**, de haut en bas : **Som** (seulement quand le son est actif, « Silenciar »), **Letra**, **História** (seulement si `description` n'est pas vide), **Cantar** (seulement si `isKaraokePublished`, → `/karaoke?musica=<slug>`), **Compartilhar** (Web Share, sinon copie du lien).
-3. **Panneau História** (`FeedStorySheet.jsx`) : monte du bas, fond #111217, coins 26 px ; titre, « mois année · thème » (toujours mois et année, même pour la chanson de la semaine), description, lien « Ver a página da música ». La vidéo continue derrière, sans voile. Focus piégé dans le panneau et rendu au bouton à la fermeture.
+3. **Panneau História** (`FeedStorySheet.jsx`) : monte du bas, fond #111217, coins 26 px ; titre, « mois année · thème » (toujours mois et année, même pour la chanson de la semaine), description, lien vers la notícia s'il est rempli dans l'admin (le lien « Ver a página da música » a été retiré le 2026-12-23 : on y est déjà). La vidéo continue derrière, sans voile. Focus piégé dans le panneau et rendu au bouton à la fermeture.
 4. Pas de bulle « Psiu », pas d'avatar Caipivara animé sur le feed.
 
 ### H.4 Catálogo — la musique se lance au tap (remplace B.1 à B.5 d'origine)

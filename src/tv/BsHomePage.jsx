@@ -111,7 +111,7 @@ function Rail({ id, title, hint, extra = null, vms, onOpen, onFocusKey, action, 
  */
 export default function BsHomePage({
   songs, getHasKaraoke, festaQueueCount = null, initialFocusKey = null,
-  onOpenDetail, onOpenClip, onCantar, onOpenFesta, onOpenCatalog, onOpenSettings, onCardFocusKey,
+  onOpenDetail, onOpenClip, onOpenText, onCantar, onOpenFesta, onOpenCatalog, onOpenSettings, onCardFocusKey,
 }) {
   const stageWidth = useTvStageWidth();
   const perRow = Math.max(4, Math.floor(((stageWidth || TV_STAGE_WIDTH) - SIDE_PADDING * 2 + 24) / CARD_SLOT));
@@ -213,7 +213,7 @@ export default function BsHomePage({
                     <Play size={22} aria-hidden="true" className="bs-icon-fill" /> Ver clipe
                   </FocusableButton>
                 )}
-                <FocusableButton focusKey="BS_HERO_LETRA" className="bs-btn bs-btn-ghost bs-focus" onPress={() => onOpenDetail(week.raw)} onFocused={heroFocus('BS_HERO_LETRA')}>
+                <FocusableButton focusKey="BS_HERO_LETRA" className="bs-btn bs-btn-ghost bs-focus" onPress={() => (onOpenText || onOpenDetail)(week.raw)} onFocused={heroFocus('BS_HERO_LETRA')}>
                   <AlignLeft size={24} aria-hidden="true" /> Letra e contexto
                 </FocusableButton>
               </FocusRow>
