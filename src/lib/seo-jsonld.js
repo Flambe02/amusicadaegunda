@@ -33,6 +33,7 @@ export function musicRecordingJsonLd({
   description,
   keywords,
   about,
+  newsUrl,
   streamingUrls = []
 }) {
   const url = `${CANONICAL_HOST}/musica/${slug}/`;
@@ -50,7 +51,9 @@ export function musicRecordingJsonLd({
     ...(image ? { "image": image } : {}),
     ...(description ? { "description": description } : {}),
     ...(Array.isArray(keywords) && keywords.length > 0 ? { "keywords": keywords } : {}),
-    ...(about ? { "about": about } : {})
+    ...(about ? { "about": about } : {}),
+    // L'actualité dont parle la chanson.
+    ...(newsUrl ? { "citation": newsUrl } : {})
   };
 
   // Ajoute les liens sameAs s'ils existent

@@ -24,6 +24,7 @@ import FocusRow from './components/FocusRow';
 import { useFocusable } from '@noriginmedia/norigin-spatial-navigation';
 import { SONG_CATEGORY_LABELS, useSongSEO } from '@/hooks/useSongSEO';
 import { titleToSlug } from '@/lib/utils';
+import NewsSourceLink from '@/components/NewsSourceLink';
 import '@/styles/tv-song-detail.css';
 import '@/styles/bs-song.css';
 
@@ -514,7 +515,7 @@ export default function TvSongDetailPage({
       <TvToast message={toast.message} nonce={toast.nonce} onDone={() => setToast({ message: '', nonce: 0 })} />
 
       {overlay === 'context' && (
-        <TvContextOverlay title={vm.title} text={fullContext} onClose={closeOverlay} />
+        <TvContextOverlay title={vm.title} text={fullContext} onClose={closeOverlay} footer={web ? <NewsSourceLink song={song} className="mt-5 !text-[24px]" /> : null} />
       )}
       {overlay === 'lyrics' && (
         <TvFullLyricsOverlay title={vm.title} lyrics={resolveLyricsText(song)} onClose={closeOverlay} />

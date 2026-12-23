@@ -6,6 +6,8 @@ import { listenPhoneMic, PHONE_LATENCY_SEC } from '@/lib/phoneMic';
 import { voiceMidi } from '@/lib/karaokePitch';
 import KaraokeGameHud from './game/KaraokeGameHud';
 import KaraokeGameResults from './game/KaraokeGameResults';
+import ShareScoreButton from './ShareScoreButton';
+import { isTV } from '@/tv/platform';
 import { lineOwners, TEAM } from '@/lib/karaokeGame';
 import { addRecords, topForSong } from '@/lib/karaokeRecords';
 import { Link } from 'react-router-dom';
@@ -1772,6 +1774,7 @@ export default function KaraokePlayer({
       {/* Nota final do medidor de energia */}
       {gameResults && (
         <KaraokeGameResults
+          song={song}
           mode={game?.mode}
           rows={gameResults.rows}
           top={gameResults.top}
@@ -1787,7 +1790,7 @@ export default function KaraokePlayer({
             <X className="h-5 w-5" />
           </button>
           <div className="text-6xl md:text-7xl">{scoreResult.emoji}</div>
-          <p className="text-sm font-bold uppercase tracking-widest text-white/50">A tua energia</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-white/50">Sua energia</p>
           <p className="karaoke-neon text-7xl font-black leading-none md:text-8xl">{scoreResult.score}</p>
           <p className="text-xl font-black text-app-yellow md:text-2xl">{scoreResult.grade}</p>
           <p className="max-w-xs text-xs text-white/40">Nota de energia/participação (não avalia a afinação).</p>
@@ -1796,6 +1799,12 @@ export default function KaraokePlayer({
               className="karaoke-focusable inline-flex items-center gap-2 rounded-full bg-app-yellow px-7 py-3 text-base font-black text-black">
               <RotateCcw className="h-5 w-5" /> Cantar de novo
             </button>
+            {!isTV() && (
+              <ShareScoreButton
+                result={{ song, score: scoreResult.score, grade: scoreResult.grade }}
+                className="karaoke-focusable inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-base font-bold text-white/85 hover:bg-white/10"
+              />
+            )}
             {hasNext && onNext && (
               <button type="button" onClick={onNext}
                 className="karaoke-focusable inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-base font-bold text-white/85 hover:bg-white/10">

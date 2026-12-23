@@ -12,7 +12,7 @@ const SCROLL_STEP = 160;
  * OK/Espace ferme. Le Retour est géré par le backInterceptor du parent (TvSongDetail),
  * qui appelle `onClose` et restitue le focus — cet overlay ne gère pas le Retour lui-même.
  */
-export default function TvContextOverlay({ title, text, onClose }) {
+export default function TvContextOverlay({ title, text, onClose, footer = null }) {
   const bodyRef = useRef(null);
 
   useEffect(() => {
@@ -39,6 +39,7 @@ export default function TvContextOverlay({ title, text, onClose }) {
         <h2 className="tv-context-title">{title}</h2>
         <div ref={bodyRef} className="tv-context-body">
           <p>{text}</p>
+          {footer}
         </div>
         <button
           type="button"

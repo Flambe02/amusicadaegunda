@@ -142,6 +142,7 @@ function extractScriptsFromIndex() {
 (async () => {
   // La règle des titres et descriptions, partagée avec les pages React (module ESM).
   const { displaySubtitle, songSeoTitle, songSeoDescription, categorySeoTitle, archiveSeoTitle, archiveSeoDescription, lessonSeoTitle, lessonSeoDescription, CATEGORY_DESCRIPTIONS, CATEGORY_REDIRECTS } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'seoText.js')).href);
+  const { newsSource } = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'src', 'lib', 'newsSource.js')).href);
   // Sous-titres coupés automatiquement : le même nettoyage que dans l'app.
   for (const s of songs) {
     s.subtitle = displaySubtitle(s) || null;
@@ -236,6 +237,11 @@ ${songListHtml}
       path: '/roda',
       title: 'A Roda de Segunda - Descubra uma Música',
       description: 'Gire a roda e descubra uma música aleatória do projeto.'
+    },
+    {
+      path: '/sugerir',
+      title: '',
+      description: ''
     },
     {
       path: '/karaoke',
@@ -500,7 +506,7 @@ ${karaokeSongs.map((s) => `    <li><a href="${siteUrl}/musica/${s.slug}/" style=
     // n'a de sens que via un code de session partagé en direct ; /catalogo est un
     // onglet mobile dont la page indexée est /musica. Toutes en noindex,follow :
     // page navigable mais pas indexée.
-    const NOINDEX_PAGES = ['/blog', '/search', '/festa', '/catalogo'];
+    const NOINDEX_PAGES = ['/blog', '/search', '/festa', '/catalogo', '/sugerir'];
     const pageRobots = NOINDEX_PAGES.includes(page.path)
       ? 'noindex, follow'
       : 'index, follow, max-video-preview:0';
@@ -715,7 +721,7 @@ ${scripts.js}
     const metaDesc = songSeoDescription({ title: s.name, description: s.description, context_short: s.context_short, karaoke: Boolean(s.karaoke) });
 
     // ✅ SEO: titre court (≤ ~60 c.). Le sous-titre long reste dans le <h1>/contexte.
-    const pageTitle = songSeoTitle({ title: s.name, category: s.category });
+    const pageTitle = songSeoTitle({ title: s.name, category: s.category, karaoke: Boolean(s.karaoke) });
 
     // ✅ SEO: Subtitle block under H1
     const subtitleHtml = s.subtitle
@@ -732,6 +738,17 @@ ${scripts.js}
     const contextHtml = fullDesc ? `
   <div style="margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: #f5f5f5; border-left: 4px solid #222; border-radius: 0.5rem;">
     <p style="font-size: 1rem; line-height: 1.8; color: #333; white-space: pre-wrap;">${fullDesc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+  </div>` : '';
+
+    const source = newsSource(s);
+    const sourceHtml = source
+      ? `\n  <p style="margin: 0 0 2rem;"><a href="${escapeHtml(source.url)}" rel="noopener noreferrer" style="color: #2563eb;">Leia a notícia: ${escapeHtml(source.label)}</a></p>`
+      : '';
+    // Le bouton « Cantar (Karaokê) » de la fiche, dit en texte pour les robots.
+    const karaokeHtml = s.karaoke ? `
+  <div style="margin: 2rem 0;">
+    <h2 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem; color: #111;">Karaokê de ${escapeHtml(s.name)}</h2>
+    <p style="font-size: 1rem; line-height: 1.8; color: #333;">Cante “${escapeHtml(s.name)}” aqui na página, de graça: a letra acompanha a voz, palavra por palavra. Funciona no celular, no computador e na TV. <a href="${siteUrl}/karaoke/" style="color: #2563eb;">Ver todos os karaokês</a></p>
   </div>` : '';
 
     // ✅ LCP FIX: loading="eager" et fetchpriority="high" car c'est l'élément LCP principal
@@ -781,8 +798,9 @@ ${scripts.js}
     const staticBody = `
 <div class="container mx-auto px-4 py-8" style="max-width: 1200px;">
   <h1 style="font-size: 2.5rem; font-weight: bold; margin-bottom: 0.25rem; color: #111;">${s.name}</h1>${subtitleHtml}${dateHtml}
-  ${contextHtml}
+  ${contextHtml}${sourceHtml}
   ${videoEmbedHtml}
+  ${karaokeHtml}
   ${lyricsHtml}
   ${relatedHtml}
 </div>`;
@@ -831,6 +849,7 @@ ${scripts.js}
         inLanguage: s.inLanguage,
         description: fullDesc,
         keywords: songKeywords,
+        newsUrl: source?.url,
         sameAs: songSameAs(s),
       }),
       // breadcrumbsJsonLd here is the CJS version from seo-templates.cjs,
@@ -1046,8 +1065,8 @@ ${yearSongListHtml}
       let indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
       const preloadTag = fs.existsSync(localThumbnailFile)
-        ? `\n    <!-- ✅ LCP FIX: Preload same-origin de la miniature courante -->` +
-          `\n    <link rel="preload" href="${thumbnailUrl}" as="image" fetchpriority="high">`
+        ? `\n    <!-- Miniature courante : tablette seulement. Le téléphone et l'ordinateur affichent l'affiche du Short. -->` +
+          `\n    <link rel="preload" href="${thumbnailUrl}" as="image" fetchpriority="high" media="(min-width: 768px) and (pointer: coarse)">`
         : `\n    <!-- ✅ LCP FIX: Preload de secours de la thumbnail YouTube courante -->` +
           `\n    <link rel="preconnect" href="https://img.youtube.com" crossorigin>` +
           `\n    <link rel="preload" href="${thumbnailUrl}" as="image" fetchpriority="high" crossorigin>`;
@@ -1081,7 +1100,7 @@ ${yearSongListHtml}
 
     const richStaticBody = `<main id="main" class="app-shell-fallback">
         <h1>A Música da Segunda</h1>
-        <p>Nova música toda segunda-feira. Paródias musicais inteligentes sobre as notícias do Brasil, com humor, contexto e sátira musical. Mais de ${songs.length} paródias disponíveis.</p>
+        <p>Nova música toda segunda-feira. A notícia da semana no Brasil em música, em tom de paródia, com letra, contexto e karaokê. ${songs.length} músicas disponíveis.</p>
         <nav aria-label="Navegar por tema">
           <p style="font-size:0.9em;font-weight:bold;margin-bottom:0.25rem">Explorar por tema:</p>
           <p>${categoriesHtml}</p>

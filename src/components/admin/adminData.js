@@ -217,7 +217,7 @@ export async function ensureWritableSession() {
 export const SONG_FORM_FIELDS = [
   'title', 'subtitle', 'artist', 'youtube_music_url', 'youtube_url', 'spotify_url',
   'apple_music_url', 'cover_image', 'release_date', 'status', 'description',
-  'context_short', 'mascot_costume', 'lyrics', 'category', 'difficulty',
+  'context_short', 'news_url', 'mascot_costume', 'lyrics', 'category', 'difficulty',
   'difficulty_manual', 'hashtags', 'slug', 'publish_at',
 ];
 

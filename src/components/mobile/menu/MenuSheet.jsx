@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Drawer as DrawerPrimitive } from 'vaul';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Lightbulb as SuggestIcon, X } from 'lucide-react';
 import { CatalogFilled, InfoFilled, TvFilled } from '@/components/mobile/icons/FilledIcons';
 import { PLATFORMS } from './platforms';
 
@@ -15,7 +15,7 @@ const ROW =
  *
  * En tête : la Caipivara, « A Música da Segunda », « Nova música toda segunda-feira ».
  * Lignes : Catálogo (/musica, le catalogue complet — la scène /catalogo a déjà sa
- * pastille au centre de la barre), Festa na TV (/festa), Sobre o projeto. Puis les
+ * pastille au centre de la barre), Festa na TV (/festa), Sugira uma notícia (/sugerir), Sobre o projeto. Puis les
  * plateformes en pastilles neutres. Blog et Aprender restent accessibles par leur URL
  * et depuis Sobre. Icônes pleines blanches façon TikTok, aucun jaune.
  */
@@ -73,6 +73,7 @@ export default function MenuSheet({ open, onOpenChange, returnFocusRef }) {
               {[
                 { to: '/musica', label: 'Catálogo', description: 'Todas as músicas, semana a semana', icon: CatalogFilled },
                 { to: '/festa', label: 'Festa na TV', icon: TvFilled },
+                { to: '/sugerir', label: 'Sugira uma notícia', description: 'Ela pode virar música', icon: SuggestIcon },
                 { to: '/sobre', label: 'Sobre o projeto', icon: InfoFilled },
               ].map(({ to, label, description, icon: Icon }) => (
                 <li key={to}>

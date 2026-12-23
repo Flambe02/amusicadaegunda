@@ -120,7 +120,7 @@ describe('pages fixes — une seule source (scripts/seo.pages.json)', () => {
 
   it('the guide targets « O que é paródia musical? » at the start of its title', () => {
     expect(pages['/guia'].title).toMatch(/^O que é paródia musical\? /);
-    expect(pages['/'].title).toBe('A Música da Segunda — paródias das notícias do Brasil');
+    expect(pages['/'].title).toBe('A Música da Segunda — a notícia da semana em música');
   });
 
   it('pageSeo hands the exact title to useSEO', () => {

@@ -79,13 +79,16 @@ export function withSiteName(title) {
 /**
  * Titre d'une page chanson : « <Título> — paródia sobre <tema> », puis des formes de
  * plus en plus courtes tant que ça dépasse 60 caractères.
- * @param {{ title?: string, category?: string|null }} song
+ * @param {{ title?: string, category?: string|null, karaoke?: boolean }} song
  */
 export function songSeoTitle(song) {
   const name = clean(song?.title);
   if (!name) return SITE_NAME;
   const theme = SEO_THEMES[song?.category];
   const forms = [
+    // Chanson avec karaokê : ce qu'on tape sur Google (« karaokê … », « letra … »).
+    // Le thème reste dans la description et la page.
+    ...(song?.karaoke ? [`${name} (paródia) — letra e karaokê`, `${name} — letra e karaokê`] : []),
     theme ? `${name} — paródia sobre ${theme}` : null,
     `${name} — paródia musical`,
     `${name} — paródia`,

@@ -10,6 +10,7 @@ import LinksPage from '@/components/admin/LinksPage';
 import LocalLibraryPage from '@/components/admin/LocalLibraryPage';
 import SettingsPage from '@/components/admin/SettingsPage';
 import AppUpdatesPage from '@/components/admin/AppUpdatesPage';
+import SugestoesPage from '@/components/admin/SugestoesPage';
 import NotaDaSemanaPage from '@/components/admin/NotaDaSemanaPage';
 
 export default function AdminPage() {
@@ -24,6 +25,7 @@ export default function AdminPage() {
           <Route path="biblioteca" element={<LocalLibraryPage />} />
           <Route path="configuracoes" element={<SettingsPage />} />
           <Route path="atualizacoes" element={<AppUpdatesPage />} />
+          <Route path="sugestoes" element={<SugestoesPage />} />
           <Route path="nota-da-semana" element={<NotaDaSemanaPage />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>

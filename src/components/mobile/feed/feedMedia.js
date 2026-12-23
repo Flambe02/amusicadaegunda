@@ -3,8 +3,7 @@
  * (`youtube_music_url` = le Short, `youtube_url` = la chanson complète) : aucune
  * lecture directe des colonnes ici.
  */
-import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptDateParts } from '@/lib/ptDate';
 import { extractYouTubeId } from '@/lib/utils';
 import { getShortsUrl, getHeroImage } from '@/lib/homeSongMedia';
 import { deriveSongSlug } from '@/lib/learnContent';
@@ -74,18 +73,11 @@ export function formatTime(seconds) {
 }
 
 // ── Ruban de la semaine (WeekRibbon) ───────────────────────────────────────────────
-function releaseDate(song) {
-  const value = String(song?.release_date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const date = parseISO(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
 /** « NOVA · ESTA SEMANA » ou « SETEMBRO 2026 » (majuscules par CSS). */
 /** « setembro 2026 » : mois et année de sortie (panneau História, ruban). */
 export function monthYearLabel(song) {
-  const date = releaseDate(song);
-  return date ? format(date, 'MMMM yyyy', { locale: ptBR }) : null;
+  const date = ptDateParts(song?.release_date);
+  return date ? `${date.month} ${date.year}` : null;
 }
 
 export function ribbonLabel(song, now = new Date()) {
@@ -95,8 +87,8 @@ export function ribbonLabel(song, now = new Date()) {
 
 /** Texte pour les lecteurs d'écran, toujours présent : « Publicada em 21 de setembro de 2026 ». */
 export function ribbonSpokenDate(song, now = new Date()) {
-  const date = releaseDate(song);
+  const date = ptDateParts(song?.release_date);
   if (!date) return null;
-  const spoken = `Publicada em ${format(date, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}`;
+  const spoken = `Publicada em ${date.day} de ${date.month} de ${date.year}`;
   return isReleasedThisWeek(song, now) ? `Música desta semana. ${spoken}` : spoken;
 }

@@ -24,6 +24,7 @@ const SITE_NAV = [
   ['/apprendre/', 'Aprender português'],
   ['/guia/', 'O que é paródia musical'],
   ['/sobre/', 'Sobre'],
+  ['/sugerir/', 'Sugira uma notícia'],
   ['/privacy/', 'Privacidade'],
 ];
 function siteNavHtml() {
@@ -146,7 +147,7 @@ function playlistJsonLd({ name, url, image, tracks = [] }) {
 
 // Pas de `duration` : la durée réelle des chansons n'est pas connue (l'ancienne valeur
 // « PT3M » était une valeur par défaut, fausse pour presque toutes).
-function musicRecordingJsonLd({ name, url, datePublished, audioUrl, image, inLanguage, description, keywords, about, sameAs = [] }) {
+function musicRecordingJsonLd({ name, url, datePublished, audioUrl, image, inLanguage, description, keywords, about, newsUrl, sameAs = [] }) {
   const obj = {
     "@context": "https://schema.org",
     "@type": "MusicRecording",
@@ -163,6 +164,8 @@ function musicRecordingJsonLd({ name, url, datePublished, audioUrl, image, inLan
   if (image) obj.image = image;
   if (Array.isArray(keywords) && keywords.length > 0) obj.keywords = keywords;
   if (about) obj.about = about;
+  // L'actualité dont parle la chanson.
+  if (newsUrl) obj.citation = newsUrl;
   // La même chanson sur Spotify, Apple Music et YouTube.
   if (Array.isArray(sameAs) && sameAs.length > 0) obj.sameAs = sameAs;
   

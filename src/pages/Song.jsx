@@ -24,6 +24,7 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import YouTubeEmbed from '@/components/YouTubeEmbed';
 import LyricsDialog from '@/components/LyricsDialog';
+import NewsSourceLink from '@/components/NewsSourceLink';
 import KaraokePlayer from '@/components/karaoke/KaraokePlayer';
 import { extractYouTubeId, getYouTubeEmbedInfo, getYouTubeThumbnailUrl, titleToSlug } from '@/lib/utils';
 import { saveLastSongSnapshot } from '@/lib/offlineSongStore';
@@ -643,6 +644,7 @@ export default function SongPage() {
                       </button>
                     ) : null}
                   </div>
+                  <NewsSourceLink song={song} />
                 </div>
               ) : null}
 
@@ -809,6 +811,7 @@ export default function SongPage() {
                       </button>
                     )}
                   </div>
+                  <NewsSourceLink song={song} />
                 </div>
               )}
 

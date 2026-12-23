@@ -21,6 +21,7 @@ import SongRoute from '../pages/SongRoute';
 // (nav mobile à 4 onglets — addendum catálogo, étape 8).
 const RodaDaSegunda = lazy(() => import('../pages/mobileRoutes').then((m) => ({ default: m.RodaRoute })));
 const ProtectedAdmin = lazy(() => import('../components/ProtectedAdmin'));
+const Sugerir = lazy(() => import('../pages/Sugerir'));
 const Sobre = lazy(() => import('../pages/Sobre'));
 const ContentForAI = lazy(() => import('../pages/ContentForAI'));
 const Blog = lazy(() => import('../pages/Blog'));
@@ -56,6 +57,12 @@ export const ROUTES = [
     component: RodaDaSegunda,
     name: 'Roda',
     seo: pageSeo('/roda')
+  },
+  {
+    path: '/sugerir',
+    component: Sugerir,
+    name: 'Sugerir',
+    seo: null // useSEO de la page (scripts/seo.pages.json)
   },
   {
     path: '/sobre',

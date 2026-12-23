@@ -116,14 +116,7 @@ Renseigner l'empreinte SHA-256 de la clé de signature Play dans `assetlinks.jso
 
 **Pistes.** Différer l'échantillonnage de couleur (`requestIdleCallback`), ne calculer que la carte centrale, alléger le rendu initial du carrousel (cartes voisines après la première peinture), puis remesurer contre `main`.
 
-## 18. Notifications push : invite retirée, à réactiver seulement quand la chaîne est en place
+## 18. Notifications push : code prêt, à activer dans Supabase
 
-**Constat (2026-09-26, test sur iPhone, PWA installée).** « Activer les notifications » échouait toujours : « Could not find the table 'public.push_subscriptions' in the schema cache » puis « Erreur API: Load failed ». La table n'a jamais été créée sur la base en ligne (la migration `20241230000000_create_push_subscriptions.sql` n'y est pas appliquée), et la fonction d'envoi `push` (`/push/subscribe`, `/push/send`) ne répond pas. Même abonné, personne n'aurait reçu de notification.
+Constat du 2026-09-26 (iPhone) : la table `push_subscriptions` n'existait pas et la fonction `push` n'était pas en ligne. Depuis le 2026-12-23, l'invite est revenue mais reste cachée tant que `/push/config` ne répond pas `ready`. Marche à suivre : `docs-dev/specs/AVISO-DA-SEGUNDA.md`.
 
-**Fait.** L'invite (`PushCTA`) est retirée de l'app. Le code d'abonnement (`src/lib/push.js`), l'envoi depuis l'admin (`notifyAllSubscribers`, qui échoue en silence) et le gestionnaire `push` du service worker restent en place.
-
-**Pour réactiver** (dans cet ordre) :
-1. appliquer à la main, dans le dashboard Supabase (jamais `supabase db push`, voir la mémoire du projet), les migrations `push_subscriptions` : création, contrainte d'unicité, RLS ;
-2. déployer la fonction `supabase/functions/push`, avec ses secrets VAPID (clé privée côté Supabase, clé publique `VITE_VAPID_PUBLIC_KEY` côté build) ;
-3. tester l'abonnement, puis un envoi réel, sur iPhone (PWA installée, iOS 16.4 ou plus) et sur Android ;
-4. seulement ensuite, remettre l'invite (restaurer `src/components/PushCTA.jsx` depuis l'historique git) et traduire ses textes en portugais (ils sont en français).

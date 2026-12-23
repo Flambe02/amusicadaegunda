@@ -102,7 +102,7 @@ function fontFamily() {
  * Dessine l'image et la rend en JPEG (plus léger que PNG pour une photo, accepté
  * partout). `backgrounds` : URLs à essayer dans l'ordre (getPosterCandidates).
  */
-export async function renderVerseImage({ verses, title, backgrounds = [] }) {
+export async function renderVerseImage({ verses, title, backgrounds = [], quotes = true }) {
   const W = VERSE_IMAGE_WIDTH;
   const H = VERSE_IMAGE_HEIGHT;
   const canvas = document.createElement('canvas');
@@ -145,7 +145,7 @@ export async function renderVerseImage({ verses, title, backgrounds = [] }) {
     ctx.font = `900 ${size}px ${family}`;
     const measure = (t) => ctx.measureText(t).width;
     lines = clean.flatMap((verse, v) => {
-      const quoted = `${v === 0 ? '« ' : ''}${verse}${v === clean.length - 1 ? ' »' : ''}`;
+      const quoted = !quotes ? verse : `${v === 0 ? '« ' : ''}${verse}${v === clean.length - 1 ? ' »' : ''}`;
       return wrapText(quoted, maxWidth, measure).map((text) => ({ text, verse: v }));
     });
     if (lines.length <= 7) break;

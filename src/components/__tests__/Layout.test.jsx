@@ -159,7 +159,7 @@ describe('Layout — shell mobile', () => {
     expect(within(dialog).getByText('Nova música toda segunda-feira')).toBeInTheDocument();
     expect(dialog.querySelector('img[src*="caipivara"]')).not.toBeNull();
     const rows = [...dialog.querySelectorAll('[data-menu-rows] > li > a > span > span:first-child')].map((el) => el.textContent);
-    expect(rows).toEqual(['Catálogo', 'Festa na TV', 'Sobre o projeto']);
+    expect(rows).toEqual(['Catálogo', 'Festa na TV', 'Sugira uma notícia', 'Sobre o projeto']);
     // « Catálogo » = le catalogue complet (/musica), pas la scène /catalogo (pastille).
     const catalogo = within(dialog).getByRole('link', { name: /^Catálogo/ });
     expect(catalogo).toHaveAttribute('href', '/musica');

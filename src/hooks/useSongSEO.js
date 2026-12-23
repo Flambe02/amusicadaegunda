@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useSEO } from './useSEO';
 import { musicRecordingJsonLd, breadcrumbsJsonLd, injectJsonLd } from '@/lib/seo-jsonld';
 import { songSeoDescription, songSeoTitle } from '@/lib/seoText';
+import { newsSource } from '@/lib/newsSource';
 import { isKaraokePublished } from '@/lib/lrc';
 
 export const SONG_CATEGORY_LABELS = {
@@ -35,7 +36,7 @@ export function useSongSEO({ song, slug, noindex = false, enabled = true }) {
 
   // Titre et description : la même règle que le HTML statique (src/lib/seoText.js, lu
   // aussi par scripts/generate-stubs.cjs).
-  const seoTitle = song ? songSeoTitle(song) : slug ? slug.replace(/-/g, ' ') : 'A Música da Segunda';
+  const seoTitle = song ? songSeoTitle({ ...song, karaoke: isKaraokePublished(song) }) : slug ? slug.replace(/-/g, ' ') : 'A Música da Segunda';
   const seoDescription = song
     ? songSeoDescription({ ...song, karaoke: isKaraokePublished(song) })
     : 'Paródias musicais inteligentes e divertidas sobre as notícias do Brasil.';
@@ -71,6 +72,7 @@ export function useSongSEO({ song, slug, noindex = false, enabled = true }) {
         image: song.cover_image, byArtist: song.artist || 'A Música da Segunda',
         description: song.description || `Paródia musical de ${song.title} por A Música da Segunda.`,
         streamingUrls,
+        newsUrl: newsSource(song)?.url,
         keywords: songKeywords,
       }), 'song-music-schema');
       injectJsonLd(breadcrumbsJsonLd({ title: song.title, slug }), 'song-breadcrumb-schema');

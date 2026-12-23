@@ -29,6 +29,7 @@ const EMPTY_FORM = {
   status: 'draft',
   description: '',
   context_short: '',
+  news_url: '',
   mascot_costume: '',
   lyrics: '',
   category: '',
@@ -75,6 +76,7 @@ export default function SongForm({ initial, onSave, onCancel, isSaving, categori
     cover_image: initial?.cover_image ?? '',
     description: initial?.description ?? '',
     context_short: initial?.context_short ?? '',
+    news_url: initial?.news_url ?? '',
     mascot_costume: initial?.mascot_costume ?? '',
     lyrics: initial?.lyrics ?? '',
     publish_at: initial?.publish_at ?? '',
@@ -156,6 +158,7 @@ export default function SongForm({ initial, onSave, onCancel, isSaving, categori
       description: sanitizeInput(form.description),
       // Vide = NULL : la tela grande mostra então o início da descrição.
       context_short: sanitizeInput(form.context_short).trim() || null,
+      news_url: sanitizeURL(form.news_url.trim()) || null,
       // Identifiant d'un costume du catalogue (public/mascot/catalog.json) ; vide = NULL.
       mascot_costume: form.mascot_costume.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || null,
       lyrics,
@@ -287,6 +290,12 @@ export default function SongForm({ initial, onSave, onCancel, isSaving, categori
       <div>
         <Label htmlFor="description">Descrição</Label>
         <Textarea id="description" value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Descreve o contexto da música e a sua ligação com a atualidade…" rows={4} className="mt-1" />
+      </div>
+
+      {/* Lien de l'actualité — affiché sous la description, et dans les données pour Google */}
+      <div>
+        <Label htmlFor="news_url">Link da notícia <span className="text-gray-500 font-normal">— opcional</span></Label>
+        <Input id="news_url" type="url" value={form.news_url} onChange={(e) => set('news_url', e.target.value)} placeholder="https://g1.globo.com/…" className="mt-1" />
       </div>
 
       {/* Contexto curto — bloc « Música da semana » et fiche de la tela grande */}

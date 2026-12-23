@@ -52,6 +52,12 @@ const LAZY_ONLY_LIBRARIES = /[\\/]node_modules[\\/](zod|dompurify)[\\/]/
 // télécharge jamais.
 const TV_ONLY_LIBRARIES = /[\\/]node_modules[\\/](@noriginmedia|lodash-es)[\\/]/
 
+// Listes, menus et infobulles de l'admin et de quelques pages d'ordinateur, tous chargés
+// à la demande : `vendor-ui`, à sens unique comme vendor-tv (il importe React depuis
+// vendor-app, jamais l'inverse). Ne pas y mettre ce dont `vaul` (panneaux du téléphone) a
+// besoin (dialog, dismissable-layer, focus-scope, portal, presence, slot…), ni scroll-area (letra).
+const LAZY_UI_LIBRARIES = /[\\/]node_modules[\\/](@floating-ui|@radix-ui[\\/]react-(select|dropdown-menu|menu|tooltip|alert-dialog|label|popper|arrow|roving-focus|collection|visually-hidden|use-size|use-previous))[\\/]/
+
 // QR code de la festa : importé par le seul écran d'invitation (src/tv/components/
 // TvFestaInvite.jsx), chargé à la demande. Sans morceau imposé, Rollup le range avec lui.
 const FESTA_ONLY_LIBRARIES = /[\\/]node_modules[\\/](react-qr-code|qrcode-generator)[\\/]/
@@ -62,7 +68,7 @@ const FESTA_ONLY_LIBRARIES = /[\\/]node_modules[\\/](react-qr-code|qrcode-genera
  *   les deux s'importent l'un l'autre et la WebView Android peut évaluer une
  *   bibliothèque avant React (« Cannot read properties of undefined (reading
  *   'forwardRef') » → écran blanc) ;
- * - le point d'entrée ne doit pas dépendre statiquement de `vendor-tv`, sinon le
+ * - le point d'entrée ne doit pas dépendre statiquement de `vendor-tv` ni de `vendor-ui`, sinon le
  *   téléphone le télécharge quand même.
  */
 function vendorTvGuardPlugin() {
@@ -70,7 +76,7 @@ function vendorTvGuardPlugin() {
     name: 'amds-vendor-tv-guard',
     generateBundle(_options, bundle) {
       const chunks = Object.values(bundle).filter((file) => file.type === 'chunk')
-      const isTvVendor = (fileName) => /(^|\/)vendor-tv-/.test(fileName)
+      const isLazyVendor = (fileName) => /(^|\/)vendor-(tv|ui)-/.test(fileName)
       const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]))
       const vendorApp = chunks.find((chunk) => chunk.name === 'vendor-app')
       for (const imported of vendorApp?.imports || []) {
@@ -93,8 +99,8 @@ function vendorTvGuardPlugin() {
           const fileName = stack.pop()
           if (seen.has(fileName)) continue
           seen.add(fileName)
-          if (isTvVendor(fileName)) {
-            this.error(`Le point d'entrée ${entry.fileName} dépend statiquement de vendor-tv : le téléphone le téléchargerait. Chercher un import de src/tv/ hors d'un import() dynamique.`)
+          if (isLazyVendor(fileName)) {
+            this.error(`Le point d'entrée ${entry.fileName} dépend statiquement de ${fileName} : le téléphone le téléchargerait. Chercher un import de src/tv/ ou de components/ui/ hors d'un import() dynamique.`)
           }
           stack.push(...(byName.get(fileName)?.imports || []))
         }
@@ -164,6 +170,9 @@ export default defineConfig(({ command, mode }) => ({
             // Les bibliothèques ET leurs dépendances propres y vont ensemble.
             if (TV_ONLY_LIBRARIES.test(id)) {
               return 'vendor-tv';
+            }
+            if (LAZY_UI_LIBRARIES.test(id)) {
+              return 'vendor-ui';
             }
             if (FESTA_ONLY_LIBRARIES.test(id)) {
               return undefined;

@@ -7,7 +7,7 @@ import pages from '../../scripts/seo.pages.json';
  */
 // Même liste que scripts/generate-stubs.cjs (NOINDEX_PAGES) : React et HTML statique
 // doivent déclarer le même meta robots, sinon useSEO écrase celui du stub à l'hydratation.
-const NOINDEX_PAGES = ['/blog', '/search', '/festa', '/catalogo'];
+const NOINDEX_PAGES = ['/blog', '/search', '/festa', '/catalogo', '/sugerir'];
 
 export function pageSeo(path) {
   const page = pages[path];

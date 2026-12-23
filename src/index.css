@@ -294,3 +294,8 @@
     min-height: 0;
   }
 }
+
+/* Page avec un formulaire (Sugerir) : l'invitation à installer couvrait le bouton d'envoi. */
+body:has([data-hide-install-banner]) [data-install-banner] {
+  display: none;
+}

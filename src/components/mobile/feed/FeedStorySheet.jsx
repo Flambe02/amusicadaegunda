@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Drawer as DrawerPrimitive } from 'vaul';
+import NewsSourceLink from '@/components/NewsSourceLink';
 import { X } from 'lucide-react';
 import { themeLabel } from '@/lib/karaokeCatalog';
 import { getPublicSlug, monthYearLabel } from './feedMedia';
@@ -71,6 +72,9 @@ export default function FeedStorySheet({ song, open, onOpenChange, returnFocusRe
               {description}
             </DrawerPrimitive.Description>
           </div>
+
+          {/* Hors de la zone qui défile : toujours visible, même sous un long texte. */}
+          <NewsSourceLink song={song} className="mx-5 mt-2 self-start" />
 
           {slug ? (
             <div className="px-5 pt-3">

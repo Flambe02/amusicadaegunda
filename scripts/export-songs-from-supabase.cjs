@@ -77,7 +77,7 @@ async function exportSongs() {
         
         return {
           slug: slug,
-          name: song.title,
+          name: String(song.title || '').replace(/\s+/g, ' ').trim(),
           datePublished: song.release_date,
           image: song.cover_image || '/icons/pwa/icon-512x512.png',
           audioUrl: song.spotify_url || song.youtube_url || '',
@@ -98,6 +98,8 @@ async function exportSongs() {
           description: song.description || null,
           // Phrase courte de contexte (meta description, tela grande) ; NULL tant qu'elle n'est pas remplie.
           context_short: song.context_short || null,
+          // Lien de l'actualité ; colonne facultative.
+          news_url: song.news_url || null,
           // Karaokê public ? Même règle que isKaraokePublished (src/lib/lrc.js).
           karaoke: song.karaoke_published !== false && Boolean(String(song.lrc_content || '').trim()),
           lyrics: song.lyrics || null,

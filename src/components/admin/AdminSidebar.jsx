@@ -2,7 +2,7 @@
 // Only implemented routes are listed (no dead nav): Catálogo, Biblioteca, Links,
 // Configurações.
 import { NavLink } from 'react-router-dom';
-import { Library, FolderOpen, Link2, Settings, RefreshCw, ChevronsLeft, ChevronsRight, SlidersHorizontal, Flame } from 'lucide-react';
+import { Library, FolderOpen, Link2, Settings, RefreshCw, ChevronsLeft, ChevronsRight, SlidersHorizontal, Flame, Newspaper } from 'lucide-react';
 
 const ITEMS = [
   { to: '/admin', end: true, icon: Library, label: 'Catálogo' },
@@ -12,6 +12,7 @@ const ITEMS = [
   { to: '/admin/biblioteca', icon: FolderOpen, label: 'Biblioteca' },
   { to: '/admin/links', icon: Link2, label: 'Links' },
   { to: '/admin/nota-da-semana', icon: Flame, label: 'Nota da semana' },
+  { to: '/admin/sugestoes', icon: Newspaper, label: 'Sugestões' },
   { to: '/admin/configuracoes', icon: Settings, label: 'Configurações' },
   { to: '/admin/atualizacoes', icon: RefreshCw, label: 'Atualizações do app' },
 ];

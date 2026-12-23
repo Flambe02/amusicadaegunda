@@ -1,8 +1,8 @@
 {
   "//": "Titre (60 caractères au plus) et description (160 au plus) des pages fixes. UNE source pour le HTML statique (scripts/generate-stubs.cjs, index.html vérifié par un test) et pour les pages React (src/lib/pageSeo.js) : les deux couches, og: et JSON-LD écrivent ce texte. Le titre est écrit tel quel, sans suffixe ajouté.",
   "/": {
-    "title": "A Música da Segunda — paródias das notícias do Brasil",
-    "description": "Toda segunda-feira, uma paródia musical nova sobre a notícia da semana no Brasil: política, economia, futebol. Ouça, leia a letra e cante no karaokê."
+    "title": "A Música da Segunda — a notícia da semana em música",
+    "description": "A notícia da semana no Brasil virou música: uma nova toda segunda-feira, em tom de paródia. Política, economia, futebol, com letra, contexto e karaokê."
   },
   "/musica": {
     "title": "Todas as paródias — catálogo | A Música da Segunda",
@@ -43,6 +43,10 @@
   "/blog": {
     "title": "Blog | A Música da Segunda",
     "description": "Artigos e notícias sobre música, cultura e atualidades."
+  },
+  "/sugerir": {
+    "title": "Sugira uma notícia | A Música da Segunda",
+    "description": "Viu uma notícia que merece virar música? Mande sua sugestão para A Música da Segunda, sem cadastro."
   },
   "/privacy": {
     "title": "Política de Privacidade | A Música da Segunda",

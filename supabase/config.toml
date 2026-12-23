@@ -129,3 +129,8 @@ template = "Your code is {{ .Code }}"
 # [edge_functions]
 # enabled = true
 # import_map_provider = "deno"
+
+# Aviso da segunda : les visiteurs n'ont pas de compte, la fonction vérifie elle-même
+# l'admin sur /send.
+[functions.push]
+verify_jwt = false

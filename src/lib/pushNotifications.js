@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { PUSH_API } from '@/lib/push';
 
 /**
  * Send push notifications to all subscribers via Supabase Edge Function.
@@ -8,8 +9,6 @@ import { supabase } from '@/lib/supabase';
  * @returns {Promise<{success: boolean, sent?: number, total?: number, failed?: number, error?: string}>}
  */
 export async function notifyAllSubscribers({ title, body, icon, url }) {
-  const apiBase = import.meta.env?.VITE_PUSH_API_BASE || 'https://efnzmpzkzeuktqkghwfa.functions.supabase.co';
-
   try {
     const { data: { session } } = await supabase.auth.getSession();
     const accessToken = session?.access_token;
@@ -17,7 +16,7 @@ export async function notifyAllSubscribers({ title, body, icon, url }) {
       return { success: false, error: 'Sessão admin ausente (login necessário para enviar notificações).' };
     }
 
-    const response = await fetch(`${apiBase}/push/send`, {
+    const response = await fetch(`${PUSH_API}/send`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

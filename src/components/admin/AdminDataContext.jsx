@@ -61,6 +61,14 @@ export function AdminDataProvider({ children }) {
     supabase.auth.getSession().then(({ data }) => setAdminEmail(data?.session?.user?.email ?? null));
   }, []);
 
+  // Aviso da segunda : le résultat est toujours dit (avant, un échec passait inaperçu).
+  const announce = useCallback(async ({ title, slug }) => {
+    const result = await notifyAllSubscribers({ title: 'Nova música da semana', body: title, url: slug ? `/musica/${slug}/` : '/' });
+    toast(result.success
+      ? { title: `Aviso enviado a ${result.sent} de ${result.total} aparelhos` }
+      : { title: 'Aviso da segunda não enviado', description: result.error });
+  }, [toast]);
+
   // ── Auto-publish scheduler (preserved) ──
   const checkScheduled = useCallback(async () => {
     const now = new Date().toISOString();
@@ -69,13 +77,13 @@ export function AdminDataProvider({ children }) {
       const { data, error: err } = await supabase.from('songs').update({ status: 'published', publish_at: null, ...difficultyPatchOnPublish(song) }).eq('id', song.id).select();
       if (!err && data && data.length > 0) {
         toast({ title: `✅ "${song.title}" publicada automaticamente!` });
-        try { await notifyAllSubscribers({ title: '🎵 Nova Música da Segunda!', body: song.title, url: song.slug ? `/musica/${song.slug}` : '/' }); } catch { /* silent */ }
+        await announce(song);
       } else if (err || !data || data.length === 0) {
         toast({ title: `⚠️ "${song.title}" não foi publicada automaticamente`, description: describeWriteError(err) || 'Sessão expirada ou direitos RLS.', variant: 'destructive' });
       }
     }
     if (due.length > 0) await reload({ isRefresh: true });
-  }, [songs, toast, reload]);
+  }, [songs, toast, reload, announce]);
 
   useEffect(() => {
     checkScheduled();
@@ -132,7 +140,7 @@ export function AdminDataProvider({ children }) {
         description: removedColumns.length > 0 ? `Campos não registados no Supabase: ${removedColumns.join(', ')}.` : undefined,
       });
       if (!wasPublished && becomesPublished) {
-        try { await notifyAllSubscribers({ title: '🎵 Nova Música da Segunda!', body: formData.title, url: formData.slug ? `/musica/${formData.slug}` : '/' }); } catch { /* silent */ }
+        await announce(formData);
       }
       setFormSong(null);
       await reload({ isRefresh: true });
@@ -141,7 +149,7 @@ export function AdminDataProvider({ children }) {
     } finally {
       setIsSaving(false);
     }
-  }, [formSong, toast, reload]);
+  }, [formSong, toast, reload, announce]);
 
   const publishSong = useCallback(async (song) => {
     try {
@@ -149,13 +157,13 @@ export function AdminDataProvider({ children }) {
       const { data, error: err } = await supabase.from('songs').update({ status: 'published', publish_at: null, ...difficultyPatchOnPublish(song) }).eq('id', song.id).select();
       if (err) throw new Error(describeWriteError(err));
       if (!data || data.length === 0) throw new Error('Publicação não registada (0 linhas). Sessão expirada ou direitos RLS.');
-      try { await notifyAllSubscribers({ title: '🎵 Nova Música da Segunda!', body: song.title, url: song.slug ? `/musica/${song.slug}` : '/' }); } catch { /* silent */ }
+      await announce(song);
       toast({ title: `✅ "${song.title}" publicada!` });
       await reload({ isRefresh: true });
     } catch (err) {
       toast({ title: 'Erro ao publicar', description: err.message, variant: 'destructive' });
     }
-  }, [toast, reload]);
+  }, [toast, reload, announce]);
 
   const performDelete = useCallback(async () => {
     if (!confirmDelete || deleting) return;

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { RotateCcw, Trophy, X } from 'lucide-react';
 import { GAME_MODES, TEAM } from '@/lib/karaokeGame';
+import { isTV } from '@/tv/platform';
+import ShareScoreButton from '../ShareScoreButton';
 import '@/styles/karaoke-game.css';
 
 const Stars = ({ n }) => (
@@ -25,7 +27,7 @@ function headline(mode, rows) {
  * score, ses étoiles et « Novo recorde! », puis les recordes de la música sur l'appareil.
  * Navigation spatiale en pause sur l'écran karaokê : focus natif, ◀ ▶ entre les boutons.
  */
-export default function KaraokeGameResults({ mode, rows, top = [], onReplay, onClose, onNext }) {
+export default function KaraokeGameResults({ song = null, mode, rows, top = [], onReplay, onClose, onNext }) {
   const firstRef = useRef(null);
   const boxRef = useRef(null);
   useEffect(() => { firstRef.current?.focus?.({ preventScroll: true }); }, []);
@@ -37,6 +39,8 @@ export default function KaraokeGameResults({ mode, rows, top = [], onReplay, onC
     next?.focus();
     e.preventDefault();
   };
+  // Box TV : rien à partager depuis la télécommande.
+  const canShare = !isTV();
   const sorted = mode === 'duet' ? rows : [...rows].sort((a, b) => b.score - a.score);
 
   return (
@@ -75,6 +79,13 @@ export default function KaraokeGameResults({ mode, rows, top = [], onReplay, onC
 
         <div ref={boxRef} className="kg-results-actions" onKeyDown={onKeyDown}>
           <button ref={firstRef} type="button" className="kg-btn is-primary" onClick={onReplay}><RotateCcw size={24} aria-hidden="true" /> Cantar de novo</button>
+          {song && canShare && (
+            <ShareScoreButton
+              className="kg-btn"
+              iconSize={24}
+              result={{ song, score: sorted[0].score, stars: sorted[0].stars, name: sorted.length > 1 ? sorted[0].name : null, team: sorted[0].id === TEAM }}
+            />
+          )}
           {onNext && <button type="button" className="kg-btn" onClick={onNext}>Próxima</button>}
           <button type="button" className="kg-btn" onClick={onClose}><X size={24} aria-hidden="true" /> Sair</button>
         </div>

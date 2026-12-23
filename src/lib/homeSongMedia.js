@@ -15,8 +15,7 @@
  * et son absence doit dégrader proprement — jamais un bloc vide, jamais un
  * placeholder, jamais un texte « non disponible ».
  */
-import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptDateParts } from './ptDate';
 import { extractYouTubeId } from '@/lib/utils';
 import { isShortsUrl } from '@/lib/syncVideoSource';
 
@@ -79,12 +78,8 @@ export function getHeroImage(song, buildArtwork) {
  */
 export function getWeekLabel(song) {
   if (song?.week_label) return song.week_label;
-  if (!song?.release_date) return null;
-
-  const parsed = parseISO(song.release_date);
-  if (Number.isNaN(parsed.getTime())) return null;
-
-  return format(parsed, "'Semana de' d 'de' MMMM", { locale: ptBR });
+  const date = ptDateParts(song?.release_date);
+  return date ? `Semana de ${date.day} de ${date.month}` : null;
 }
 
 /**
