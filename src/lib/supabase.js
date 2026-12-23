@@ -1,6 +1,7 @@
 const isDev = typeof import.meta !== "undefined" && import.meta.env?.DEV;
 import { createClient } from '@supabase/supabase-js'
 import { resolveSupabasePublicConfig } from './supabasePublicConfig'
+import { resilientAuthLock } from './authLock'
 
 // Adresse et clé publiques : même résolution que la requête de démarrage d'index.html.
 const { url: supabaseUrl, key: supabaseAnonKey } = resolveSupabasePublicConfig({
@@ -70,6 +71,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true, // Détecter la session dans l'URL (pour les redirections)
     storage: typeof window !== 'undefined' ? window.localStorage : undefined, // Utiliser localStorage en production
     storageKey: 'supabase.auth.token', // Clé de stockage pour la session
+    lock: resilientAuthLock, // un autre onglet ne bloque jamais les lectures (authLock.js)
   }
 })
 
