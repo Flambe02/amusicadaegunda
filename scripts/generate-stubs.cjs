@@ -133,12 +133,16 @@ function extractScriptsFromIndex() {
   const recovery = indexHtml.match(/<script id="amds-stale-recovery">[\s\S]*?<\/script>/)?.[0] || '';
   if (!recovery) console.warn('⚠️ amds-stale-recovery absent de dist/index.html');
 
+  // Tablette en portrait : la version mobile, agrandie (src/lib/tabletViewport.js).
+  const viewport = indexHtml.match(/<script id="amds-viewport">[\s\S]*?<\/script>/)?.[0] || '';
+  if (!viewport) console.warn('⚠️ amds-viewport absent de dist/index.html');
+
   // Extraire pwa-install.js
   const pwaScript = '<script src="/pwa-install.js"></script>';
   
   return { 
     js: jsScript,
-    css: `${recovery}\n${cssLink}`,
+    css: `${viewport}\n${recovery}\n${cssLink}`,
     pwa: pwaScript
   };
 }

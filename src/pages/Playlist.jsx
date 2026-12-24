@@ -336,7 +336,7 @@ export default function Playlist() {
 
       {/* Layout Mobile */}
       <div className="md:hidden min-h-[calc(100dvh-72px)] bg-black px-4 pb-7 pt-4 text-white">
-        <section className="mx-auto flex w-full max-w-[390px] flex-col landscape:max-w-[860px]">
+        <section className="mx-auto flex w-full max-w-[390px] flex-col min-[560px]:max-w-[540px] landscape:max-w-[860px]">
           <header className="mb-3 flex items-center justify-between">
             <h1 className="text-[22px] font-black leading-none tracking-[-0.01em] text-white">
               Últimas Segundas

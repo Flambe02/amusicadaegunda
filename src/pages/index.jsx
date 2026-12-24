@@ -1,6 +1,6 @@
 import Layout from "./Layout.jsx";
 import { BrowserRouter as Router, Route, Routes, useLocation, Navigate, useParams, useNavigate } from 'react-router-dom';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import { ROUTES } from '@/config/routes';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useDeepLinks } from '@/utils/deepLinks';
@@ -62,14 +62,30 @@ function PagesContent() {
     // `?ui=auto` oublie un `?ui=bigscreen` mémorisé. Jamais sur téléphone ; la box TV, elle, monte TvApp
     // directement (App.jsx).
     const interfaceKind = useInterfaceKind();
-    const [bigScreenUi] = useState(() => isBigScreenUiEnabled() && !getInterface().tv);
+    // Relu quand l'interface change (tablette tournée), pas quand une fenêtre rétrécit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const bigScreenUi = useMemo(() => isBigScreenUiEnabled() && !getInterface().tv, [interfaceKind]);
     // Adresse d'arrivée : /musica/<slug>/ ouvre directement la fiche.
-    const [bigScreenWeb] = useState(() => ({
+     
+    const bigScreenWeb = useMemo(() => ({
         initialSlug: BIG_SCREEN_SONG.exec(window.location.pathname)?.[1] || null,
         // /?abrir=catalogo|buscar|festa|ajustes : écran à ouvrir en arrivant (barre du
         // haut des autres pages).
         initialEntry: window.location.pathname === '/' ? readBigScreenEntry() : null,
-    }));
+    }), [interfaceKind]);
+
+    // Le grand écran change l'adresse sans passer par le routeur : quand une tablette passe
+    // en portrait, la version mobile s'ouvre sur la même chanson.
+    const navigate = useNavigate();
+    const previousKind = useRef(interfaceKind);
+    useEffect(() => {
+        if (previousKind.current === interfaceKind) return;
+        previousKind.current = interfaceKind;
+        const { pathname, search } = window.location;
+        if (interfaceKind === 'mobile' && pathname !== location.pathname) {
+            navigate(pathname + search, { replace: true, state: SONG_ENTRY_STATE });
+        }
+    }, [interfaceKind, location.pathname, navigate]);
 
     useEffect(() => {
         if (typeof window.gtag !== 'function') return;

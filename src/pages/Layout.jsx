@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react';
+﻿import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import { createPageUrl } from '@/utils';
@@ -75,10 +75,12 @@ export default function Layout({ children }) {
   // Une seule coquille est montée : celle de l'interface de l'appareil. (Avant, les deux
   // l'étaient, l'une masquée en CSS : chaque page vivait deux fois — état, requêtes,
   // effets.) La règle est celle d'index.html (src/lib/interfaceRule.js).
-  const isMobileInterface = useInterfaceKind() === 'mobile';
+  const interfaceKind = useInterfaceKind();
+  const isMobileInterface = interfaceKind === 'mobile';
   // Ordinateur où le grand écran est l'interface par défaut : les autres pages portent
   // sa barre du haut à la place du menu latéral (toujours : `?ui=legacy` est retiré).
-  const [topBarShell] = useState(() => isBigScreenUiEnabled());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const topBarShell = useMemo(() => isBigScreenUiEnabled(), [interfaceKind]);
   const [deferredAuxUiReady, setDeferredAuxUiReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchRequested, setSearchRequested] = useState(false);

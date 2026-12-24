@@ -32,8 +32,9 @@
  * (2026-11-17) : le paramètre est ignoré et un ancien choix mémorisé est effacé. Jamais sur un écran de moins de 768 px ; la TV, elle,
  * monte toujours le grand écran (App.jsx) et ne lit pas ce drapeau.
  *
- * Les tablettes en portrait et les fenêtres de 768 à 899 px gardent l'ancienne coquille desktop
- * tant que la coquille mobile dépend encore de la limite de 768 px.
+ * Une tablette tactile en portrait est mise en page sur 600 px (tabletViewport.js) : elle
+ * tombe donc sous 768 px et reçoit la version mobile. Les fenêtres de 768 à 899 px
+ * gardent l'ancienne coquille desktop tant que la coquille mobile dépend encore de la limite de 768 px.
  *
  * Détection TV, inchangée (voir src/tv/platform.js pour le pourquoi de chaque signal) :
  *   1. choix manuel : `?tv=1` force la TV, `?tv=0` l'interdit (même si l'agent

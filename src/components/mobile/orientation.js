@@ -12,10 +12,13 @@ export const PHONE_LANDSCAPE_QUERY = '(pointer: coarse) and (orientation: landsc
 /** Événement diffusé à chaque bascule : les lecteurs se mettent en pause / reprennent. */
 export const ORIENTATION_BLOCK_EVENT = 'amds:orientation-block';
 
+/** Un écran d'au moins 600 px de côté est une tablette, même quand sa page est agrandie. */
+const isTabletScreen = () => Math.min(window.screen?.width || 0, window.screen?.height || 0) >= 600;
+
 /** Le téléphone est-il en paysage en ce moment ? (état initial des lecteurs) */
 export function matchesPhoneLandscape() {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia(PHONE_LANDSCAPE_QUERY).matches
+    ? window.matchMedia(PHONE_LANDSCAPE_QUERY).matches && !isTabletScreen()
     : false;
 }
 
@@ -24,7 +27,7 @@ export function usePhoneLandscape() {
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return undefined;
     const query = window.matchMedia(PHONE_LANDSCAPE_QUERY);
-    const onChange = () => setBlocked(query.matches);
+    const onChange = () => setBlocked(query.matches && !isTabletScreen());
     onChange();
     query.addEventListener?.('change', onChange);
     return () => query.removeEventListener?.('change', onChange);

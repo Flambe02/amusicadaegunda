@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
+    <!-- Tablette tactile en portrait : la version mobile, agrandie (src/lib/tabletViewport.js,
+         recopié ici au build, puis dans les pages statiques). Avant tout le reste. -->
+    <script id="amds-viewport">
+      try { __AMDS_TABLET_VIEWPORT__(window); } catch (_error) { /* largeur normale */ }
+    </script>
+
     <!-- Icônes légères (2 à 23 Ko) tirées de la même Caipivara : l'ancienne image de 226 Ko était téléchargée à chaque visite. -->
     <link rel="icon" type="image/png" sizes="32x32" href="/images/caipivara-favicon-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/images/caipivara-favicon-48.png" />

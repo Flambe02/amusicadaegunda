@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { buildCurrentSongBootUrl } from './src/api/songColumns.js'
 import { resolveSupabasePublicConfig } from './src/lib/supabasePublicConfig.js'
 import { detectInterface } from './src/lib/interfaceRule.js'
+import { installTabletViewport } from './src/lib/tabletViewport.js'
 
 // index.html demande la chanson de la semaine AVANT le JavaScript de l'app (bloc
 // « amds-boot ») : l'adresse de cette requête est écrite ici, à partir des mêmes
@@ -21,6 +22,7 @@ function amdsBootPlugin(mode) {
       return html
         .replace('__AMDS_BOOT_CURRENT_SONG_URL__', buildCurrentSongBootUrl(url, key))
         .replace('__AMDS_DETECT_INTERFACE__', `(${detectInterface.toString()})`)
+        .replace('__AMDS_TABLET_VIEWPORT__', () => `(${installTabletViewport.toString()})`)
     },
   }
 }

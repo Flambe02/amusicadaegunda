@@ -43,6 +43,7 @@ import TvKaraokeLyricsWindow from '@/tv/components/TvKaraokeLyricsWindow';
 import TvDuetLyricsView from '@/tv/components/TvDuetLyricsView';
 import { formatTvTime } from '@/tv/lib/tvLyricsWindow';
 import { SING_THRESHOLD, LOUDNESS_TARGET, gradeFor } from '@/lib/energyGrade';
+import { holdTabletViewport } from '@/lib/tabletViewport';
 import '@/styles/karaoke.css';
 
 // Panneau d'options TV (D-pad) — lazy → chargé seulement en tvMode, hors bundle mobile.
@@ -209,6 +210,8 @@ export default function KaraokePlayer({
   // Modo Aprender (bêta) : caderno de vocabulário, indépendant du mixer.
   const [showNotebook, setShowNotebook] = useState(false);
   const skipNextSaveRef = useRef(Boolean(initialSessionOptions));
+  // Tablette : tourner l'écran pendant la chanson ne change pas d'interface.
+  useEffect(() => holdTabletViewport(), []);
   useEffect(() => {
     if (skipNextSaveRef.current) { skipNextSaveRef.current = false; return; }
     saveKaraokeOptions(opts);
