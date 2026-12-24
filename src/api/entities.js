@@ -123,6 +123,17 @@ async function staticSongs(orderBy, limit) {
   }
 }
 
+// Sans internet : letra et descrição du catalogue gardé sur l'appareil. En ligne, une
+// panne reste une erreur (l'appelant propose de réessayer).
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+async function offlineFullSong(song) {
+  if (!isOffline()) return null;
+  const saved = (await staticSongs('-release_date')).find((item) => item.slug && item.slug === song.slug);
+  if (!saved?.lyrics) return null;
+  return { ...song, lyrics: saved.lyrics, description: song.description || saved.description, __summary: false };
+}
+
 async function getCurrentSongLite() {
   try {
     const song = await supabaseSongService.getCurrentLite();
@@ -209,7 +220,7 @@ async function listLyricsTextRows() {
   } catch (error) {
     // Sans paroles, la recherche porte encore sur les titres : jamais bloquant.
     logger.error('Erro ao carregar as letras para a busca:', error);
-    return [];
+    return isOffline() ? staticSongs('-release_date') : [];
   }
 }
 
@@ -270,8 +281,10 @@ export const Song = {
           if (!full) throw new Error('song-not-found');
           return full;
         })
-        .catch((error) => {
+        .catch(async (error) => {
           fullSongs.delete(key);
+          const saved = await offlineFullSong(song);
+          if (saved) return saved;
           logger.error('Erro ao carregar a música completa:', error);
           throw error;
         });

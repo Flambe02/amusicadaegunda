@@ -164,6 +164,8 @@ export function useShortPlayer({ videoId, canLoad, mountRef, loop = true, startW
     const initialId = videoIdRef.current;
     if (!initialId || creatingRef.current || playerRef.current) return;
     if (!mountRef.current) return;
+    // Sans internet : le geste est retenu, `canLoad` créera le lecteur au retour du réseau.
+    if (navigator.onLine === false) return;
     creatingRef.current = true;
     setPhase((current) => (current === 'playing' || current === 'fallback' ? current : 'loading'));
     armFallbackTimer();

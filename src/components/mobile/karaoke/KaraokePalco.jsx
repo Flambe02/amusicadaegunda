@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useOnline } from '@/hooks/useOnline';
 import { ChevronLeft, ChevronRight, Tv } from 'lucide-react';
 import { Song } from '@/api/entities';
 import TileImage from '@/components/mobile/search/TileImage';
@@ -48,6 +49,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export default function KaraokePalco({ songs = [], isLoading = false, unavailable = false, onSing }) {
   const reduceMotion = prefersReducedMotion();
   const navigate = useNavigate();
+  const online = useOnline();
   const ordered = useMemo(() => publishedNewestFirst(songs), [songs]);
   const [weekSong, setWeekSong] = useState(null);
   const degraded = !isLoading && (unavailable || ordered.length === 0);
@@ -338,7 +340,7 @@ export default function KaraokePalco({ songs = [], isLoading = false, unavailabl
       {/* Bas : précédent, micro (seul jaune plein de l'écran), suivant. */}
       <div className={`relative z-10 flex flex-shrink-0 items-center justify-center gap-8 px-6 ${compact ? 'pb-2 pt-1.5' : 'pb-3 pt-3'}`}>
         {degraded ? (
-          <p className="flex min-h-[76px] items-center text-lg font-extrabold">O karaokê volta já</p>
+          <p className="flex min-h-[76px] items-center justify-center px-6 text-center text-lg font-extrabold">{online ? 'O karaokê volta já' : 'Sem internet: o karaokê precisa de conexão'}</p>
         ) : (
           <>
             <button

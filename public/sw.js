@@ -89,7 +89,105 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data?.type === 'PREPARE_OFFLINE') {
+    event.waitUntil(prepareOffline());
+  }
 });
+
+// ── App sans internet ───────────────────────────────────────────────────────────────
+// Demandé par la page une fois le premier écran en place (src/lib/offlinePack.js). Ordre :
+// le catalogue et ses letras, le code, la page d'accueil, puis les images. Interrompu
+// (app fermée), il reprend à la visite suivante : seul ce qui manque est téléchargé.
+const OFFLINE_PACK_URL = '/offline-pack.json';
+const OFFLINE_SHELL_KEY = '/__offline-shell';
+const OFFLINE_PARALLEL = 4;
+let preparing = null;
+
+function prepareOffline() {
+  if (!preparing) {
+    preparing = runPrepareOffline()
+      .catch(() => undefined)
+      .finally(() => { preparing = null; });
+  }
+  return preparing;
+}
+
+async function fetchWhole(url, init) {
+  const response = await fetch(url, init);
+  if (!isCacheable(response) || response.redirected) throw new Error(url);
+  return response;
+}
+
+/** Télécharge ce qui manque. Vrai si tout est là. */
+async function cacheMissing(cache, urls) {
+  const queue = [...urls];
+  let complete = true;
+  await Promise.all(Array.from({ length: OFFLINE_PARALLEL }, async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      try {
+        if (!(await cache.match(url))) await cache.put(url, await fetchWhole(url));
+      } catch {
+        complete = false;
+      }
+    }
+  }));
+  return complete;
+}
+
+async function runPrepareOffline() {
+  const cache = await caches.open(CACHE_NAME);
+  const pack = await (await fetchWhole(OFFLINE_PACK_URL, { cache: 'no-store' })).json();
+  if (!Array.isArray(pack?.files) || !pack.files.length) return;
+
+  await fetchWhole('/content/songs.json', { cache: 'no-cache' })
+    .then((response) => cache.put('/content/songs.json', response))
+    .catch(() => undefined);
+
+  // La page gardée n'est remplacée que si TOUT son code est là : jamais une page qui
+  // réclame des fichiers absents.
+  if (await cacheMissing(cache, pack.files)) {
+    const shell = await fetchWhole('/', { cache: 'no-cache' });
+    const html = await shell.clone().text();
+    const wanted = html.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [];
+    if (wanted.length && wanted.every((url) => pack.files.includes(url))) {
+      await cache.put(OFFLINE_SHELL_KEY, shell);
+      await forgetOldFiles(cache, '/assets/', pack.files);
+    }
+  }
+  await cacheMissing(cache, pack.images || []);
+  await cacheMissing(cache, pack.posters || []);
+  // Liste vide = images non générées à ce build : on garde les anciennes.
+  if (pack.posters?.length) await forgetOldFiles(cache, '/offline/posters/', pack.posters);
+}
+
+/** Les versions précédentes ne s'accumulent pas sur le téléphone. */
+async function forgetOldFiles(cache, prefix, keep) {
+  const kept = new Set(keep);
+  const old = (await cache.keys()).filter((request) => {
+    const { pathname } = new URL(request.url);
+    return pathname.startsWith(prefix) && !kept.has(pathname);
+  });
+  await Promise.all(old.map((request) => cache.delete(request)));
+}
+
+/** Page demandée sans réseau : l'app gardée, qui affiche elle-même la bonne page. */
+async function offlinePage(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const { pathname } = new URL(request.url);
+  const appPage = !/^\/(?:admin|login)(?:\/|$)/.test(pathname) && !/\.\w+$/.test(pathname);
+  return (
+    (appPage && (await cache.match(OFFLINE_SHELL_KEY))) ||
+    (await cache.match(request)) ||
+    (await cache.match('/offline.html')) ||
+    new Response('<h1>Offline</h1>', {
+      status: 503,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' }
+    })
+  );
+}
+
+const YOUTUBE_IMAGE = /^\/vi(?:_webp)?\/([\w-]{11})\//;
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -97,7 +195,20 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    // Image YouTube : le réseau d'abord ; s'il manque, la petite copie gardée. (Pas de
+    // test de `navigator.onLine` : il peut rester vrai ici, réseau coupé.)
+    const image = /(?:^|\.)ytimg\.com$|^img\.youtube\.com$/.test(url.hostname)
+      ? YOUTUBE_IMAGE.exec(url.pathname)
+      : null;
+    if (image) {
+      event.respondWith(
+        fetch(request).catch(async () =>
+          (await caches.match(`/offline/posters/${image[1]}.webp`)) || Response.error())
+      );
+    }
+    return;
+  }
 
   const pathname = url.pathname;
   const isStaticAsset = /\.(?:css|js|woff2?|png|jpg|jpeg|webp|svg|ico|json)$/i.test(pathname);
@@ -137,17 +248,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(async () => {
-            const cache = await caches.open(CACHE_NAME);
-            return (
-              (await cache.match(request)) ||
-              (await cache.match('/offline.html')) ||
-              new Response('<h1>Offline</h1>', {
-                status: 503,
-                headers: { 'Content-Type': 'text/html; charset=utf-8' }
-              })
-            );
-          });
+          .catch(() => offlinePage(request));
       })()
     );
     return;

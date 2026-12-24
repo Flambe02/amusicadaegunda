@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onFirstScreenSettled } from '@/lib/firstScreen';
+import { prepareOfflinePack } from '@/lib/offlinePack';
 
 const IOS_STANDALONE_KEY = 'ios-install-banner-dismissed';
 
@@ -60,6 +61,7 @@ export default function usePWAInstall() {
         updateViaCache: 'none',
       }).then((reg) => {
         setRegistration(reg);
+        prepareOfflinePack().catch(() => {});
 
         const onUpdateFound = () => {
           const installing = reg.installing;

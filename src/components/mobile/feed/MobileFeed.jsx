@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronUp, Play } from 'lucide-react';
+import { ChevronUp, Play, WifiOff } from 'lucide-react';
 import FeedPoster from './FeedPoster';
 import FeedOverlay from './FeedOverlay';
 import { useShortPlayer } from './useShortPlayer';
+import { useOnline } from '@/hooks/useOnline';
 import { warmUpYouTube } from './playerBootstrap';
 import { removeBootPoster, removeBootPosterAfterPaint } from '@/lib/bootPoster';
 import { CAIPIVARA_STAGE_IMAGE, getPublicSlug, getShortVideoId } from './feedMedia';
@@ -176,13 +177,17 @@ export default function MobileFeed({
   // Connexions YouTube et IFrame API préparées dès maintenant, pendant que la miniature
   // charge (index.html l'a déjà fait au premier chargement de la page) ; le lecteur,
   // lui, attend toujours la miniature.
+  // Sans internet, aucun lecteur n'est créé : l'image, la letra et la história restent.
+  // Il l'est dès que la connexion revient.
+  const online = useOnline();
   const hasVideo = Boolean(videoId);
   useEffect(() => {
-    if (hasVideo) warmUpYouTube();
-  }, [hasVideo]);
-  const player = useShortPlayer({ videoId, canLoad: firstPosterSettled, mountRef, loop: !ouvirOpen, startWithSound });
+    if (hasVideo && online) warmUpYouTube();
+  }, [hasVideo, online]);
+  const player = useShortPlayer({ videoId, canLoad: firstPosterSettled && online, mountRef, loop: !ouvirOpen, startWithSound });
   const { phase, isMuted, isPaused, toggleSound, togglePause } = player;
   // L'iframe n'est montrée que pour un Short : en mode audio, elle reste cachée.
+  const offlineNotice = !online && Boolean(videoId) && phase !== 'playing';
   const videoVisible = phase === 'playing' && slideMode === 'video';
   const caipivaraDancing = slideMode === 'audio' && player.isSoundOn;
   // Son coupé (état RÉEL du lecteur) : à l'arrivée, après « Silenciar », ou si le
@@ -226,6 +231,7 @@ export default function MobileFeed({
 
   /** Tap sur la vidéo : son coupé → son ; sinon pause / lecture. */
   const onStageTap = () => {
+    if (offlineNotice) return;
     interactedRef.current = true;
     if (player.isMuted) {
       setPlayCue(false);
@@ -404,7 +410,7 @@ export default function MobileFeed({
     onOpenOuvir?.(slug);
   };
   // Ouvir : seulement quand la vidéo est un Short (sinon la chanson complète joue déjà).
-  const canOuvir = Boolean(onOpenOuvir && slideMode === 'video' && getSongAudioId(current) && getPublicSlug(current));
+  const canOuvir = Boolean(online && onOpenOuvir && slideMode === 'video' && getSongAudioId(current) && getPublicSlug(current));
 
   // ── Clavier ──────────────────────────────────────────────────────────────────────
   // Flèche bas = semaine précédente, flèche haut = plus récente ; Espace = pause /
@@ -528,7 +534,8 @@ export default function MobileFeed({
               aria-label={showUnmute ? 'Ouvir com som' : isPaused ? 'Reproduzir' : 'Pausar'}
               className="absolute inset-0 z-10 flex h-full w-full touch-manipulation select-none items-center justify-center focus-visible:outline-offset-[-6px]"
             >
-              {playCue && showUnmute ? (
+              {offlineNotice ? <OfflineNotice /> : null}
+              {playCue && showUnmute && !offlineNotice ? (
                 <span
                   aria-hidden="true"
                   data-play-cue
@@ -622,6 +629,21 @@ function NeighbourSlide({ song, buildArtwork, position }) {
         {song.title}
       </p>
     </div>
+  );
+}
+
+/** Sans internet : le clip vient de YouTube, la letra et la história sont sur l'appareil. */
+function OfflineNotice() {
+  return (
+    <span
+      role="status"
+      data-feed-offline
+      className="mx-24 flex max-w-[15rem] flex-col items-center gap-2 rounded-2xl bg-black/70 px-4 py-4 text-center text-white backdrop-blur-md"
+    >
+      <WifiOff className="h-6 w-6" aria-hidden="true" />
+      <span className="text-sm font-bold">Sem internet</span>
+      <span className="text-xs leading-snug text-white/80">O clipe volta com a conexão. A letra e a história continuam aqui.</span>
+    </span>
   );
 }
 
