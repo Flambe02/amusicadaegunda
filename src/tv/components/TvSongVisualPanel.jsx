@@ -63,9 +63,12 @@ export default function TvSongVisualPanel({
   playing, videoVisible, error, hostRef, progressRef, onPlayTeaser,
   wrapRef, focusHolderRef, onStopTeaser,
   poster = null, showTeaserStrip = true, className = '', web = false,
+  soundOff = false, touchable = false, paused = false, onActivateSound, onTogglePause,
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showPlayer = playing && !error;
+  // Tablette sans souris ni clavier : un bouton à la place des touches.
+  const [touchOnly] = useState(() => web && typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches);
 
   return (
     <section className={`tvd-visual ${className}`}>
@@ -83,7 +86,7 @@ export default function TvSongVisualPanel({
         <>
           {/* Puits de focus HORS de l'iframe — jamais l'iframe comme élément actif. */}
           <div ref={focusHolderRef} tabIndex={-1} className="tvd-visual-focustrap" aria-hidden="true" />
-          <div ref={wrapRef} className={`tvd-visual-player ${videoVisible ? '' : 'is-hidden'}`}>
+          <div ref={wrapRef} className={`tvd-visual-player ${videoVisible ? '' : 'is-hidden'} ${touchable ? 'is-touchable' : ''}`}>
             <div ref={hostRef} className="tvd-visual-host" />
             <div className="tvd-visual-progress"><span ref={progressRef} /></div>
           </div>
@@ -92,18 +95,27 @@ export default function TvSongVisualPanel({
             <span className="tvd-visual-wait-line"><i /></span>
           </div>
           <div className="tvd-visual-teaser-bar" role="note">
-            <button type="button" className="tvd-visual-close" onClick={onStopTeaser} aria-label="Fechar prévia">
-              ✕ Fechar
-            </button>
+            <span className="tvd-visual-actions">
+              {soundOff && videoVisible && (
+                <button type="button" className="tvd-visual-close is-main" onClick={onActivateSound}>Ativar o som</button>
+              )}
+              {touchOnly && videoVisible && !touchable && (
+                <button type="button" className="tvd-visual-close" onClick={onTogglePause}>{paused ? 'Continuar' : 'Pausar'}</button>
+              )}
+              <button type="button" className="tvd-visual-close" onClick={onStopTeaser} aria-label="Fechar prévia">
+                ✕ Fechar
+              </button>
+            </span>
             {/* Touches de l'appareil (audit B10) : télécommande sur TV, clavier sur ordinateur. */}
-            <span className="tvd-visual-hint">
+            {touchable && paused && <span className="tvd-visual-hint">Toque no vídeo para assistir</span>}
+            {!touchOnly && <span className="tvd-visual-hint">
               {(web
                 ? [['Espaço', 'pausar'], ['← →', '10 s'], ['Esc', 'fechar']]
                 : [['OK', 'pausar'], ['◀ ▶', '10 s'], ['Voltar', 'sair']]
               ).map(([key, action]) => (
                 <span key={key} className="tvd-visual-hint-item"><b>{key}</b> {action}</span>
               ))}
-            </span>
+            </span>}
           </div>
         </>
       ) : (

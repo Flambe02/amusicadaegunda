@@ -24,6 +24,7 @@ import FocusRow from './components/FocusRow';
 import { useFocusable } from '@noriginmedia/norigin-spatial-navigation';
 import { SONG_CATEGORY_LABELS, useSongSEO } from '@/hooks/useSongSEO';
 import { titleToSlug } from '@/lib/utils';
+import { guardWebAutoplay } from './webAutoplay';
 import NewsSourceLink from '@/components/NewsSourceLink';
 import '@/styles/tv-song-detail.css';
 import '@/styles/bs-song.css';
@@ -198,6 +199,12 @@ export default function TvSongDetailPage({
   // L'affiche reste visible jusqu'à ce que la vidéo JOUE (état PLAYING du lecteur).
   const [videoVisible, setVideoVisible] = useState(false);
 
+  // Navigateur seulement : son refusé au démarrage (« Ativar o som »), ou lecture refusée
+  // tout court (le lecteur devient touchable). Voir webAutoplay.js.
+  const [soundOff, setSoundOff] = useState(false);
+  const [touchable, setTouchable] = useState(false);
+  const [paused, setPaused] = useState(false);
+
   // Garde le focus HORS de l'iframe YouTube (sinon D-pad piégé + crash Back sur TV).
   const parkFocus = useCallback(() => {
     try { playerRef.current?.getIframe?.()?.blur?.(); } catch { /* ignore */ }
@@ -207,6 +214,7 @@ export default function TvSongDetailPage({
   useEffect(() => {
     if (!playing || !ready || !YT || !videoId || !hostRef.current) return undefined;
     let destroyed = false;
+    let guard = null;
     const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
     const player = new YT.Player(hostRef.current, {
       videoId,
@@ -220,6 +228,12 @@ export default function TvSongDetailPage({
           if (destroyed) return;
           setPlayerReady(true);
           try { player.playVideo(); } catch { /* ignore */ }
+          if (web) {
+            guard = guardWebAutoplay(player, {
+              onMuted: () => setSoundOff(true),
+              onNeedsTap: () => { setSoundOff(false); setTouchable(true); setPaused(true); setVideoVisible(true); },
+            });
+          }
           // Rend l'iframe non-focusable et déplace le focus hors d'elle : c'est ce
           // qui empêche le D-pad de rester « coincé dans YouTube » et le Retour
           // matériel de faire planter la WebView (bug TV 2026-07-14).
@@ -227,7 +241,11 @@ export default function TvSongDetailPage({
           try { wrapRef.current?.setAttribute('inert', ''); } catch { /* ignore */ }
           parkFocus();
         },
-        onStateChange: (e) => { if (!destroyed && e?.data === 1 /* PLAYING */) setVideoVisible(true); },
+        onStateChange: (e) => {
+          if (destroyed) return;
+          if (e?.data === 1 /* PLAYING */) { guard?.playing(); setVideoVisible(true); }
+          if (e?.data === 1 || e?.data === 2) setPaused(e.data === 2);
+        },
         onError: (e) => { if (!destroyed && YT_BLOCKED_CODES.has(e?.data)) setBlocked(true); },
       },
     });
@@ -235,6 +253,7 @@ export default function TvSongDetailPage({
     try { player.getIframe?.()?.setAttribute('tabindex', '-1'); } catch { /* ignore */ }
     return () => {
       destroyed = true;
+      guard?.stop();
       // Sortir le focus de l'iframe AVANT de la détruire (destroy pendant que
       // l'iframe est focalisée = source du crash natif observé au Retour). Le focus
       // final est reposé par stopTeaser (SpatialNavigation.setFocus), pas ici.
@@ -243,8 +262,35 @@ export default function TvSongDetailPage({
       playerRef.current = null;
       setPlayerReady(false);
       setVideoVisible(false);
+      setSoundOff(false);
+      setTouchable(false);
+      setPaused(false);
     };
-  }, [playing, ready, YT, videoId, parkFocus]);
+  }, [playing, ready, YT, videoId, parkFocus, web]);
+
+  // Lecteur touchable : `inert` retiré, l'appui atteint le bouton de YouTube.
+  useEffect(() => {
+    if (touchable) wrapRef.current?.removeAttribute('inert');
+  }, [touchable]);
+
+  const togglePause = useCallback(() => {
+    const p = playerRef.current;
+    try { (p?.getPlayerState?.() === 1 ? p.pauseVideo() : p?.playVideo()); } catch { /* ignore */ }
+  }, []);
+
+  // « Ativar o som ». Si le navigateur arrête la vidéo en réponse, le lecteur devient
+  // touchable : un appui dessus la relance, avec le son.
+  const activateSound = useCallback(() => {
+    const p = playerRef.current;
+    if (!p) return;
+    setSoundOff(false);
+    try { p.unMute(); p.setVolume(100); p.playVideo(); } catch { /* ignore */ }
+    setTimeout(() => {
+      if (playerRef.current !== p) return;
+      const state = p.getPlayerState?.();
+      if (state !== 1 && state !== 3) setTouchable(true);
+    }, 1200);
+  }, []);
 
   useEffect(() => {
     if (!playing || !playerReady) return undefined;
@@ -456,6 +502,11 @@ export default function TvSongDetailPage({
               focusHolderRef={focusHolderRef}
               onStopTeaser={stopTeaser}
               web={web}
+              soundOff={soundOff}
+              touchable={touchable}
+              paused={paused}
+              onActivateSound={activateSound}
+              onTogglePause={togglePause}
               onPlayTeaser={() => startTeaser('DETAIL_CLIPE')}
             />
             <FocusRow className={`bs-song-links ${song?.spotify_url && appleMusicUrl && song?.youtube_url ? 'has-three' : ''}`} focusKey="DETAIL_LINKS">
